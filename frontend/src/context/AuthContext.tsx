@@ -1,33 +1,21 @@
-import { createContext, ReactNode, useCallback, useContext, useState } from 'react';
+import { createContext, ReactNode, useContext, useState } from 'react';
 import { User, UserRole } from '../types';
-import {
-  clearSession,
-  getSession,
-  getUsers,
-  setSession,
-  setUsers,
-} from '../utils/localStorage';
 
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
 
 export interface SignUpData {
-  name: string;
   email: string;
-  phone: string;
+  username: string;
   role: UserRole;
   password: string;
 }
 
-export type SignUpResult = 'ok' | 'email_taken';
-
 interface AuthContextValue {
   user: User | null;
-  /** Returns the matched User on success, null if credentials are wrong. */
-  signIn: (email: string, password: string) => User | null;
-  /** Returns 'ok' on success or 'email_taken' if the email is already registered. */
-  signUp: (data: SignUpData) => SignUpResult;
+  signIn: (email: string, password: string) => Promise<void>;
+  signUp: (data: SignUpData) => Promise<void>;
   signOut: () => void;
   updateUser: (patch: Partial<User>) => void;
 }
@@ -39,61 +27,29 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 // ---------------------------------------------------------------------------
-// Provider
+// Provider — Phase 2 will replace stubs with real API calls
 // ---------------------------------------------------------------------------
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(() => getSession());
+  const [user, setUser] = useState<User | null>(null);
 
-  const signIn = useCallback((email: string, password: string): User | null => {
-    const users = getUsers();
-    const match = users.find(
-      (u) => u.email.toLowerCase() === email.trim().toLowerCase() && u.password === password
-    );
-    if (match) {
-      setSession(match);
-      setUser(match);
-    }
-    return match ?? null;
-  }, []);
+  const signIn = async (_email: string, _password: string) => {
+    // Phase 2: call authApi.login(), store token in localStorage('vv_token'), setUser()
+  };
 
-  const signUp = useCallback((data: SignUpData): SignUpResult => {
-    const users = getUsers();
+  const signUp = async (_data: SignUpData) => {
+    // Phase 2: call authApi.register(), store token in localStorage('vv_token'), setUser()
+  };
 
-    const emailTaken = users.some(
-      (u) => u.email.toLowerCase() === data.email.trim().toLowerCase()
-    );
-    if (emailTaken) return 'email_taken';
-
-    const newUser: User = {
-      id: `${data.role}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      name: data.name.trim(),
-      email: data.email.trim().toLowerCase(),
-      phone: data.phone.trim(),
-      role: data.role,
-      password: data.password,
-      ...(data.role === 'hirer' ? { credibilityScore: 0, hasABN: false } : {}),
-    };
-
-    setUsers([...users, newUser]);
-    setSession(newUser);
-    setUser(newUser);
-
-    return 'ok';
-  }, []);
-
-  const signOut = useCallback(() => {
-    clearSession();
+  const signOut = () => {
+    localStorage.removeItem('vv_token');
     setUser(null);
-  }, []);
+  };
 
-  const updateUser = useCallback((patch: Partial<User>) => {
+  const updateUser = (patch: Partial<User>) => {
     if (!user) return;
-    const updated = { ...user, ...patch };
-    setUsers(getUsers().map(u => (u.id === updated.id ? updated : u)));
-    setSession(updated);
-    setUser(updated);
-  }, [user]);
+    setUser({ ...user, ...patch });
+  };
 
   return (
     <AuthContext.Provider value={{ user, signIn, signUp, signOut, updateUser }}>

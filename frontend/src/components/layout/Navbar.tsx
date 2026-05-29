@@ -139,7 +139,7 @@ export function Navbar() {
     <>
       <Box textAlign={{ base: 'left', md: 'right' }}>
         <Text fontSize="sm" fontWeight="semibold" color="gray.700">
-          {user.name}
+          {user.username}
         </Text>
         <Text
           fontSize="xs"
