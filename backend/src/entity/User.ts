@@ -29,7 +29,7 @@ export class User {
   @Column({ type: 'varchar', length: 10 })
   role!: UserRole;
 
-  @Column({ nullable: true, length: 500 })
+  @Column({ type: 'varchar', nullable: true, length: 500 })
   avatarUrl!: string | null; // uifaces.co URL stored as string (PG requirement)
 
   @CreateDateColumn()
