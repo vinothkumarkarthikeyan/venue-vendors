@@ -21,6 +21,6 @@ export const AppDataSource = new DataSource({
   entities: [User, Venue, Timeslot, Booking, HirerProfile],
   options: {
     encrypt: true,
-    trustServerCertificate: false,
+    trustServerCertificate: true,
   },
 });

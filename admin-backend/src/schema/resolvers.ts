@@ -17,12 +17,12 @@ export const resolvers = {
   Query: {
     venues: async () => {
       const venueRepo = AppDataSource.getRepository(Venue);
-      return venueRepo.find({ relations: ['vendor'] });
+      return venueRepo.find({ relations: { vendor: true } });
     },
 
     venue: async (_: unknown, { id }: { id: number }) => {
       const venueRepo = AppDataSource.getRepository(Venue);
-      return venueRepo.findOne({ where: { id }, relations: ['vendor'] });
+      return venueRepo.findOne({ where: { id }, relations: { vendor: true } });
     },
 
     vendors: async () => {
@@ -31,7 +31,6 @@ export const resolvers = {
     },
 
     topVenues: async () => {
-      // Top 3 venues by total accepted booking count, with most popular day+slot
       const bookingRepo = AppDataSource.getRepository(Booking);
       const results = await bookingRepo
         .createQueryBuilder('b')
@@ -52,13 +51,12 @@ export const resolvers = {
         venueId: r.venueId,
         venueName: r.venueName,
         bookingCount: parseInt(r.bookingCount),
-        mostPopularDay: 'TBD', // populated from timeslot join in Phase 7 implementation
+        mostPopularDay: 'TBD',
         mostPopularSlot: 'TBD',
       }));
     },
 
     topApplicants: async () => {
-      // Top 3 hirers by successful bookings / total applications ratio
       const bookingRepo = AppDataSource.getRepository(Booking);
       const totals = await bookingRepo
         .createQueryBuilder('b')
@@ -87,7 +85,6 @@ export const resolvers = {
 
   Mutation: {
     adminLogin: (_: unknown, { username, password }: { username: string; password: string }) => {
-      // Credentials are hardcoded — not stored in the users table
       if (username === 'admin' && password === 'admin') {
         return { token: ADMIN_TOKEN };
       }
@@ -102,7 +99,7 @@ export const resolvers = {
       checkAdminAuth(context);
       const venueRepo = AppDataSource.getRepository(Venue);
       await venueRepo.update(venueId, { vendorId });
-      return venueRepo.findOneOrFail({ where: { id: venueId }, relations: ['vendor'] });
+      return venueRepo.findOneOrFail({ where: { id: venueId }, relations: { vendor: true } });
     },
 
     createVenue: async (_: unknown, args: Partial<Venue>, context: { adminToken?: string }) => {
@@ -120,7 +117,7 @@ export const resolvers = {
       checkAdminAuth(context);
       const venueRepo = AppDataSource.getRepository(Venue);
       await venueRepo.update(id, rest);
-      return venueRepo.findOneOrFail({ where: { id }, relations: ['vendor'] });
+      return venueRepo.findOneOrFail({ where: { id }, relations: { vendor: true } });
     },
 
     deleteVenue: async (_: unknown, { id }: { id: number }, context: { adminToken?: string }) => {
@@ -138,7 +135,7 @@ export const resolvers = {
       checkAdminAuth(context);
       const venueRepo = AppDataSource.getRepository(Venue);
       await venueRepo.update(id, { isFeatured });
-      return venueRepo.findOneOrFail({ where: { id }, relations: ['vendor'] });
+      return venueRepo.findOneOrFail({ where: { id }, relations: { vendor: true } });
     },
   },
 };
