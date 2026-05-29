@@ -1,9 +1,7 @@
-import { createContext, ReactNode, useContext, useState } from 'react';
+import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import { User, UserRole } from '../types';
-
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
+import { authApi } from '../api/authApi';
+import { getToken, setToken, clearToken } from '../utils/localStorage';
 
 export interface SignUpData {
   email: string;
@@ -14,35 +12,48 @@ export interface SignUpData {
 
 interface AuthContextValue {
   user: User | null;
-  signIn: (email: string, password: string) => Promise<void>;
-  signUp: (data: SignUpData) => Promise<void>;
+  loading: boolean;
+  signIn: (email: string, password: string) => Promise<User>;
+  signUp: (data: SignUpData) => Promise<User>;
   signOut: () => void;
   updateUser: (patch: Partial<User>) => void;
 }
 
-// ---------------------------------------------------------------------------
-// Context
-// ---------------------------------------------------------------------------
-
 const AuthContext = createContext<AuthContextValue | null>(null);
-
-// ---------------------------------------------------------------------------
-// Provider — Phase 2 will replace stubs with real API calls
-// ---------------------------------------------------------------------------
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const signIn = async (_email: string, _password: string) => {
-    // Phase 2: call authApi.login(), store token in localStorage('vv_token'), setUser()
+  // Rehydrate on mount — if token exists, fetch the user from DB
+  useEffect(() => {
+    const token = getToken();
+    if (token) {
+      authApi.getMe()
+        .then((res) => setUser(res.data))
+        .catch(() => clearToken())
+        .finally(() => setLoading(false));
+    } else {
+      setLoading(false);
+    }
+  }, []);
+
+  const signIn = async (email: string, password: string): Promise<User> => {
+    const res = await authApi.login({ email, password });
+    setToken(res.data.token);
+    setUser(res.data.user);
+    return res.data.user;
   };
 
-  const signUp = async (_data: SignUpData) => {
-    // Phase 2: call authApi.register(), store token in localStorage('vv_token'), setUser()
+  const signUp = async (data: SignUpData): Promise<User> => {
+    const res = await authApi.register(data);
+    setToken(res.data.token);
+    setUser(res.data.user);
+    return res.data.user;
   };
 
   const signOut = () => {
-    localStorage.removeItem('vv_token');
+    clearToken();
     setUser(null);
   };
 
@@ -52,15 +63,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, signIn, signUp, signOut, updateUser }}>
+    <AuthContext.Provider value={{ user, loading, signIn, signUp, signOut, updateUser }}>
       {children}
     </AuthContext.Provider>
   );
 }
-
-// ---------------------------------------------------------------------------
-// Hook
-// ---------------------------------------------------------------------------
 
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
