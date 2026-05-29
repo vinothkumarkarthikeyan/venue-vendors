@@ -2,22 +2,21 @@ import 'reflect-metadata';
 import express from 'express';
 import cors from 'cors';
 import { AppDataSource } from './data-source';
+import authRoutes from './routes/authRoutes';
+import userRoutes from './routes/userRoutes';
 
 const app = express();
 
 app.use(cors({ origin: process.env.FRONTEND_URL || '*' }));
 app.use(express.json());
 
-// Health check
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
 
-// Routes will be mounted here as they are built (Phase 2+)
-// app.use('/api/auth', authRoutes);
-// app.use('/api/venues', venueRoutes);
-// app.use('/api/bookings', bookingRoutes);
-// app.use('/api/users', userRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+// Phases 3–5: venueRoutes, bookingRoutes, vendorRoutes mounted here
 
 const PORT = process.env.PORT || 4000;
 
