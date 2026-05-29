@@ -9,8 +9,10 @@ import { SignInPage } from './pages/SignInPage';
 import { SignUpPage } from './pages/SignUpPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { VenuesPage } from './pages/VenuesPage';
+import { MyBookingsPage } from './pages/MyBookingsPage';
 import { VendorDashboardPage } from './pages/VendorDashboardPage';
 import { ManageVenuesPage } from './pages/ManageVenuesPage';
+import { VendorBookingsPage } from './pages/VendorBookingsPage';
 import { VendorAnalyticsPage } from './pages/VendorAnalyticsPage';
 
 function App() {
@@ -27,12 +29,14 @@ function App() {
             {/* Any logged-in role */}
             <Route path="/profile" element={<PrivateRoute><ProfilePage /></PrivateRoute>} />
 
-            {/* Hirer only — pages built in Phases 3 & 5 */}
+            {/* Hirer only */}
             <Route path="/venues" element={<PrivateRoute role="hirer"><VenuesPage /></PrivateRoute>} />
+            <Route path="/my-bookings" element={<PrivateRoute role="hirer"><MyBookingsPage /></PrivateRoute>} />
 
-            {/* Vendor only — pages built in Phases 4 & 5 & 6 */}
+            {/* Vendor only */}
             <Route path="/vendor/dashboard" element={<PrivateRoute role="vendor"><VendorDashboardPage /></PrivateRoute>} />
             <Route path="/vendor/venues" element={<PrivateRoute role="vendor"><ManageVenuesPage /></PrivateRoute>} />
+            <Route path="/vendor/bookings" element={<PrivateRoute role="vendor"><VendorBookingsPage /></PrivateRoute>} />
             <Route path="/vendor/analytics" element={<PrivateRoute role="vendor"><VendorAnalyticsPage /></PrivateRoute>} />
 
             <Route path="*" element={<Navigate to="/" replace />} />

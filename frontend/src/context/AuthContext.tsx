@@ -31,7 +31,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (token) {
       authApi.getMe()
         .then((res) => setUser(res.data))
-        .catch(() => clearToken())
+        .catch((err) => {
+          if (err.response?.status === 401) clearToken();
+          // Network errors (backend down) keep the token — don't log the user out
+        })
         .finally(() => setLoading(false));
     } else {
       setLoading(false);
