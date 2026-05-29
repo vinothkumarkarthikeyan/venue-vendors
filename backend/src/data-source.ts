@@ -20,7 +20,7 @@ export const AppDataSource = new DataSource({
   logging: false,
   entities: [User, Venue, Timeslot, Booking, HirerProfile],
   options: {
-    encrypt: true,            // required for AWS RDS MSSQL
-    trustServerCertificate: false,
+    encrypt: true,
+    trustServerCertificate: true, // AWS RDS uses self-signed cert locally; Render handles this fine
   },
 });
