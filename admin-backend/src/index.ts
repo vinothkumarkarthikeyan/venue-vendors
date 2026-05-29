@@ -21,8 +21,7 @@ async function start() {
   });
 
   await server.start();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  server.applyMiddleware({ app: app as any, path: '/graphql' });
+  server.applyMiddleware({ app: app as Parameters<typeof server.applyMiddleware>[0]['app'], path: '/graphql' });
 
   const PORT = process.env.PORT || 5000;
   app.listen(PORT, () => {
