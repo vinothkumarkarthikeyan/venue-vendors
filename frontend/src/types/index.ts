@@ -1,62 +1,52 @@
 export type UserRole = 'hirer' | 'vendor';
-
-export interface FieldState {
-  value: string;
-  error: string;
-  touched: boolean;
-}
-
-export const EMPTY_FIELD: FieldState = { value: '', error: '', touched: false };
-export type ApplicationStatus = 'pending' | 'accepted' | 'rejected';
-
-export interface MaintenancePeriod {
-  id: string;
-  start: string;   // "YYYY-MM-DD"
-  end: string;     // "YYYY-MM-DD"
-  reason: string;
-}
+export type BookingStatus = 'pending' | 'accepted' | 'rejected';
 
 export interface User {
-  id: string;
+  id: number;
   email: string;
-  // NOTE: Stored as plaintext — prototype constraint, no backend available
-  password: string;
+  username: string;
   role: UserRole;
-  name: string;
-  phone: string;
-  // Hirer-specific fields (optional to keep the vv_users array homogeneous)
-  credibilityScore?: number;  // 0–5 stars, computed from uploaded documents
-  licenseDoc?: string;        // Base64-encoded JPG (driver's license)
-  insuranceDoc?: string;      // Base64-encoded PDF (public liability insurance)
-  businessRegDoc?: string;    // Base64-encoded PDF (business registration)
-  hasABN?: boolean;
-  vendorComment?: string;     // Vendor-written feedback note (Phase 3 — B8)
+  avatarUrl: string | null;
+  createdAt: string;
 }
 
 export interface Venue {
-  id: string;
-  vendorId: string;
+  id: number;
   name: string;
-  location: string;
-  capacity: number;
-  pricePerHour: number;
   description: string;
-  imageUrl: string;
-  suitability: string[];        // e.g. ['wedding', 'corporate', 'party']
-  isAvailable: boolean;
-  maintenancePeriods: MaintenancePeriod[];
+  address: string;
+  capacity: number;
+  imageUrl: string | null;
+  isFeatured: boolean;
+  keywords: string[];
+  vendorId: number;
 }
 
-export interface Application {
-  id: string;
-  hirerId: string;
-  venueId: string;
-  eventName: string;
-  guestCount: number;
-  date: string;       // "YYYY-MM-DD"
-  time: string;       // "HH:MM" 24-hour
-  duration: number;   // hours
-  status: ApplicationStatus;
-  preference: number; // hirer's preference rank: 1 = first choice
-  rating?: number;    // 0–5 star rating, populated on accepted applications
+export interface Timeslot {
+  id: number;
+  venueId: number;
+  dayOfWeek: string;
+  startTime: string;
+  endTime: string;
+  isBlocked: boolean;
+  isBooked?: boolean;
+}
+
+export interface Booking {
+  id: number;
+  hirerId: number;
+  venueId: number;
+  timeslotId: number;
+  status: BookingStatus;
+  createdAt: string;
+  venue?: Venue;
+  timeslot?: Timeslot;
+  hirer?: User;
+}
+
+export interface HirerProfile {
+  id: number;
+  hirerId: number;
+  starsReceived: number;
+  complianceScore: number;
 }
