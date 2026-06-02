@@ -14,6 +14,7 @@ import { BookingPage } from './pages/BookingPage';
 import { MyBookingsPage } from './pages/MyBookingsPage';
 import { VendorDashboardPage } from './pages/VendorDashboardPage';
 import { ManageVenuesPage } from './pages/ManageVenuesPage';
+import { VendorTimeslotsPage } from './pages/VendorTimeslotsPage';
 import { VendorBookingsPage } from './pages/VendorBookingsPage';
 import { VendorAnalyticsPage } from './pages/VendorAnalyticsPage';
 
@@ -40,6 +41,7 @@ function App() {
             {/* Vendor only */}
             <Route path="/vendor/dashboard" element={<PrivateRoute role="vendor"><VendorDashboardPage /></PrivateRoute>} />
             <Route path="/vendor/venues" element={<PrivateRoute role="vendor"><ManageVenuesPage /></PrivateRoute>} />
+            <Route path="/vendor/venues/:id/timeslots" element={<PrivateRoute role="vendor"><VendorTimeslotsPage /></PrivateRoute>} />
             <Route path="/vendor/bookings" element={<PrivateRoute role="vendor"><VendorBookingsPage /></PrivateRoute>} />
             <Route path="/vendor/analytics" element={<PrivateRoute role="vendor"><VendorAnalyticsPage /></PrivateRoute>} />
 
