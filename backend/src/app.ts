@@ -6,6 +6,7 @@ import authRoutes from './routes/authRoutes';
 import userRoutes from './routes/userRoutes';
 import venueRoutes from './routes/venueRoutes';
 import bookingRoutes from './routes/bookingRoutes';
+import vendorRoutes from './routes/vendorRoutes';
 
 const app = express();
 
@@ -20,7 +21,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/venues', venueRoutes);
 app.use('/api/bookings', bookingRoutes);
-// Phase 4–5: vendorRoutes mounted here
+app.use('/api/vendor', vendorRoutes);
 
 const PORT = process.env.PORT || 4000;
 
