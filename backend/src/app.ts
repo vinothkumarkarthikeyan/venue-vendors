@@ -4,6 +4,8 @@ import cors from 'cors';
 import { AppDataSource } from './data-source';
 import authRoutes from './routes/authRoutes';
 import userRoutes from './routes/userRoutes';
+import venueRoutes from './routes/venueRoutes';
+import bookingRoutes from './routes/bookingRoutes';
 
 const app = express();
 
@@ -16,7 +18,9 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
-// Phases 3–5: venueRoutes, bookingRoutes, vendorRoutes mounted here
+app.use('/api/venues', venueRoutes);
+app.use('/api/bookings', bookingRoutes);
+// Phase 4–5: vendorRoutes mounted here
 
 const PORT = process.env.PORT || 4000;
 
