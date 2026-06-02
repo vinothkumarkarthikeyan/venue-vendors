@@ -1,9 +1,21 @@
 ﻿import { Box, Flex, Heading, SimpleGrid, Text } from '@chakra-ui/react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { venueApi } from '../api/venueApi';
+import { VenueCard } from '../components/common/VenueCard';
 import { useAuth } from '../context/AuthContext';
+import { Venue } from '../types';
 
 export function LandingPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const [featuredVenues, setFeaturedVenues] = useState<Venue[]>([]);
+
+  useEffect(() => {
+    venueApi.getVenues({ featured: true })
+      .then((res) => setFeaturedVenues(res.data.slice(0, 3)))
+      .catch(() => {});
+  }, []);
 
   return (
     <Flex direction="column" align="center" justify="center" textAlign="center"
@@ -43,8 +55,22 @@ export function LandingPage() {
         </Flex>
       </Box>
 
+      {/* Featured Venues */}
+      {featuredVenues.length > 0 && (
+        <Box maxW="1100px" w="full" mt={{ base: 8, md: 12 }}>
+          <Heading size="lg" mb={2} color="gray.700">Featured Venues</Heading>
+          <Text color="gray.500" mb={6}>Hand-picked spaces for your next event</Text>
+          <SimpleGrid columns={{ base: 1, sm: 2, md: 3 }} gap={6}>
+            {featuredVenues.map((v) => (
+              <VenueCard key={v.id} venue={v}
+                onSelect={user?.role === 'hirer' ? (id) => navigate(`/venues/${id}`) : undefined} />
+            ))}
+          </SimpleGrid>
+        </Box>
+      )}
+
       {/* How It Works */}
-      <Box maxW="4xl" mt={{ base: 12, md: 20 }} w="full">
+      <Box maxW="4xl" mt={{ base: 8, md: 16 }} w="full">
         <Heading size="lg" mb={2} color="gray.700">How It Works</Heading>
         <Text color="gray.500" mb={8}>Three simple steps to your next event</Text>
         <SimpleGrid columns={{ base: 1, md: 3 }} gap={8}>

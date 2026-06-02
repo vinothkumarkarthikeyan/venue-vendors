@@ -9,6 +9,8 @@ import { SignInPage } from './pages/SignInPage';
 import { SignUpPage } from './pages/SignUpPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { VenuesPage } from './pages/VenuesPage';
+import { VenueDetailPage } from './pages/VenueDetailPage';
+import { BookingPage } from './pages/BookingPage';
 import { MyBookingsPage } from './pages/MyBookingsPage';
 import { VendorDashboardPage } from './pages/VendorDashboardPage';
 import { ManageVenuesPage } from './pages/ManageVenuesPage';
@@ -31,6 +33,8 @@ function App() {
 
             {/* Hirer only */}
             <Route path="/venues" element={<PrivateRoute role="hirer"><VenuesPage /></PrivateRoute>} />
+            <Route path="/venues/:id" element={<PrivateRoute role="hirer"><VenueDetailPage /></PrivateRoute>} />
+            <Route path="/book/:venueId/:timeslotId" element={<PrivateRoute role="hirer"><BookingPage /></PrivateRoute>} />
             <Route path="/my-bookings" element={<PrivateRoute role="hirer"><MyBookingsPage /></PrivateRoute>} />
 
             {/* Vendor only */}
