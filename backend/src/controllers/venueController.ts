@@ -28,6 +28,32 @@ export async function getOne(req: Request, res: Response) {
   res.json(serializeVenue(venue));
 }
 
+// ── GET /api/venues/:id/suitability?query=tennis,dinner ──────────────────────
+export async function getSuitability(req: Request, res: Response) {
+  const id = parseInt(req.params.id as string);
+  const query = req.query.query as string;
+
+  if (!query?.trim()) {
+    res.status(400).json({ error: 'query parameter is required' }); return;
+  }
+
+  const venueRepo = AppDataSource.getRepository(Venue);
+  const venue = await venueRepo.findOne({ where: { id } });
+  if (!venue) { res.status(404).json({ error: 'Venue not found' }); return; }
+
+  const venueKeywords = parseKeywords(venue.keywords);
+  const queryKeywords = query.split(',').map((k) => k.trim()).filter(Boolean);
+  const matchedKeywords = queryKeywords.filter((k) => venueKeywords.includes(k));
+  const unmatchedKeywords = queryKeywords.filter((k) => !venueKeywords.includes(k));
+
+  res.json({
+    keywords:         venueKeywords,
+    suitable:         matchedKeywords.length > 0,
+    matchedKeywords,
+    unmatchedKeywords,
+  });
+}
+
 export async function getTimeslots(req: Request, res: Response) {
   const venueId = parseInt(req.params.id as string);
   const timeslotRepo = AppDataSource.getRepository(Timeslot);

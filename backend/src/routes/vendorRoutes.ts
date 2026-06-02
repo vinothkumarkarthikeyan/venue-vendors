@@ -1,11 +1,28 @@
 import { Router } from 'express';
-import { getMyVenues, getVendorBookings } from '../controllers/vendorController';
+import {
+  getMyVenues, createVenue, updateVenue, deleteVenue,
+  getVendorBookings, updateBookingStatus,
+} from '../controllers/vendorController';
+import { createTimeslot, blockTimeslot, unblockTimeslot } from '../controllers/timeslotController';
 import { authenticate } from '../middleware/authMiddleware';
 import { requireRole } from '../middleware/requireRole';
 
 const router = Router();
+const guard = [authenticate, requireRole('vendor')] as const;
 
-router.get('/venues', authenticate, requireRole('vendor'), getMyVenues);
-router.get('/bookings', authenticate, requireRole('vendor'), getVendorBookings);
+// Venue CRUD
+router.get('/venues',              ...guard, getMyVenues);
+router.post('/venues',             ...guard, createVenue);
+router.patch('/venues/:id',        ...guard, updateVenue);
+router.delete('/venues/:id',       ...guard, deleteVenue);
+
+// Timeslot management
+router.post('/venues/:id/timeslots',       ...guard, createTimeslot);
+router.patch('/timeslots/:id/block',       ...guard, blockTimeslot);
+router.patch('/timeslots/:id/unblock',     ...guard, unblockTimeslot);
+
+// Bookings
+router.get('/bookings',                    ...guard, getVendorBookings);
+router.patch('/bookings/:id/status',       ...guard, updateBookingStatus);
 
 export default router;
