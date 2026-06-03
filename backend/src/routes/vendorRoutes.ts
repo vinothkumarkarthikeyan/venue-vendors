@@ -4,6 +4,7 @@ import {
   getVendorBookings, updateBookingStatus,
 } from '../controllers/vendorController';
 import { createTimeslot, blockTimeslot, unblockTimeslot } from '../controllers/timeslotController';
+import { hirerTallies, combinedTallies, utilization } from '../controllers/analyticsController';
 import { authenticate } from '../middleware/authMiddleware';
 import { requireRole } from '../middleware/requireRole';
 
@@ -24,5 +25,10 @@ router.patch('/timeslots/:id/unblock',     ...guard, unblockTimeslot);
 // Bookings
 router.get('/bookings',                    ...guard, getVendorBookings);
 router.patch('/bookings/:id/status',       ...guard, updateBookingStatus);
+
+// Analytics
+router.get('/analytics/hirer-tallies',    ...guard, hirerTallies);
+router.get('/analytics/combined-tallies', ...guard, combinedTallies);
+router.get('/analytics/utilization',      ...guard, utilization);
 
 export default router;
