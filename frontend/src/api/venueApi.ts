@@ -22,4 +22,12 @@ export const venueApi = {
 
   deleteVenue: (id: number) =>
     axiosInstance.delete(`/vendor/venues/${id}`),
+
+  checkSuitability: (id: number, query: string) =>
+    axiosInstance.get<{
+      keywords: string[];
+      suitable: boolean;
+      matchedKeywords: string[];
+      unmatchedKeywords: string[];
+    }>(`/venues/${id}/suitability`, { params: { query } }),
 };

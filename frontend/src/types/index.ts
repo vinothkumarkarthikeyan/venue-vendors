@@ -8,6 +8,7 @@ export interface User {
   role: UserRole;
   avatarUrl: string | null;
   createdAt: string;
+  hirerProfile?: HirerProfile;
 }
 
 export interface Venue {
