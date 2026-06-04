@@ -1,5 +1,6 @@
-﻿import { Box, Flex, Heading, Spinner, Stack, Text } from '@chakra-ui/react';
+﻿import { Box, Button, Flex, Heading, Spinner, Stack, Text } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { bookingApi } from '../api/bookingApi';
 import { Booking } from '../types';
 
@@ -16,9 +17,13 @@ function formatDate(dateStr: string) {
 export function MyBookingsPage() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
-    bookingApi.getMyBookings().then((res) => setBookings(res.data)).finally(() => setLoading(false));
+    bookingApi.getMyBookings()
+      .then((res) => setBookings(res.data))
+      .catch(() => setError(true))
+      .finally(() => setLoading(false));
   }, []);
 
   return (
@@ -27,11 +32,17 @@ export function MyBookingsPage() {
 
       {loading ? (
         <Flex justify="center" py={20}><Spinner size="xl" color="brand.500" /></Flex>
+      ) : error ? (
+        <Box bg="white" p={10} borderRadius="xl" shadow="apple" textAlign="center">
+          <Text color="red.500" fontWeight="medium" mb={3}>Failed to load bookings.</Text>
+          <Button size="sm" onClick={() => window.location.reload()} variant="outline">Retry</Button>
+        </Box>
       ) : bookings.length === 0 ? (
         <Box bg="white" p={10} borderRadius="xl" shadow="apple" textAlign="center">
           <Text fontSize="2xl" mb={3}>📅</Text>
           <Text fontWeight="semibold" color="gray.700" mb={1}>No bookings yet</Text>
-          <Text fontSize="sm" color="gray.500">Browse venues and book a timeslot to get started.</Text>
+          <Text fontSize="sm" color="gray.500" mb={4}>Browse venues and book a timeslot to get started.</Text>
+          <Link to="/venues" style={{ color: '#007AFF', fontSize: 14, fontWeight: 500 }}>Browse Venues →</Link>
         </Box>
       ) : (
         <Stack gap={3}>

@@ -81,21 +81,25 @@ export function VendorTimeslotsPage() {
               <SimpleGrid columns={{ base: 2, sm: 3, md: 4 }} gap={2}>
                 {slots.map((slot) => (
                   <Box key={slot.id} p={3} borderRadius="lg"
-                    bg={slot.isBlocked ? 'red.50' : 'green.50'}
+                    bg={slot.isBlocked ? 'red.50' : slot.isBooked ? 'orange.50' : 'green.50'}
                     border="1px solid"
-                    borderColor={slot.isBlocked ? 'red.200' : 'green.200'}>
+                    borderColor={slot.isBlocked ? 'red.200' : slot.isBooked ? 'orange.200' : 'green.200'}>
                     <Text fontSize="xs" fontWeight="semibold"
-                      color={slot.isBlocked ? 'red.600' : 'green.700'} mb={2}>
+                      color={slot.isBlocked ? 'red.600' : slot.isBooked ? 'orange.600' : 'green.700'} mb={2}>
                       {slot.startTime}–{slot.endTime}
                     </Text>
-                    <Button size="xs" w="full"
-                      bg={slot.isBlocked ? 'green.500' : 'red.500'}
-                      color="white"
-                      _hover={{ bg: slot.isBlocked ? 'green.600' : 'red.600' }}
-                      loading={togglingId === slot.id}
-                      onClick={() => handleToggleBlock(slot)}>
-                      {slot.isBlocked ? 'Unblock' : 'Block'}
-                    </Button>
+                    {slot.isBooked && !slot.isBlocked ? (
+                      <Text fontSize="xs" color="orange.500">Booked</Text>
+                    ) : (
+                      <Button size="xs" w="full"
+                        bg={slot.isBlocked ? 'green.500' : 'red.500'}
+                        color="white"
+                        _hover={{ bg: slot.isBlocked ? 'green.600' : 'red.600' }}
+                        loading={togglingId === slot.id}
+                        onClick={() => handleToggleBlock(slot)}>
+                        {slot.isBlocked ? 'Unblock' : 'Block'}
+                      </Button>
+                    )}
                   </Box>
                 ))}
               </SimpleGrid>

@@ -1,4 +1,4 @@
-﻿import { Box, Flex, Heading, SimpleGrid, Spinner, Stack, Text } from '@chakra-ui/react';
+﻿import { Box, Button, Flex, Heading, SimpleGrid, Spinner, Stack, Text } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { bookingApi } from '../api/bookingApi';
@@ -6,13 +6,7 @@ import { venueApi } from '../api/venueApi';
 import { useAuth } from '../context/AuthContext';
 import { Booking, Venue } from '../types';
 
-interface StatCardProps {
-  label: string;
-  value: number;
-  accent: string;
-}
-
-function StatCard({ label, value, accent }: StatCardProps) {
+function StatCard({ label, value, accent }: { label: string; value: number; accent: string }) {
   return (
     <Box bg="white" p={6} borderRadius="xl" shadow="apple" borderTopWidth="3px" borderColor={accent}>
       <Text fontSize="3xl" fontWeight="bold" color="gray.800" lineHeight="1">{value}</Text>
@@ -21,14 +15,7 @@ function StatCard({ label, value, accent }: StatCardProps) {
   );
 }
 
-interface NavCardProps {
-  to: string;
-  icon: string;
-  label: string;
-  description: string;
-}
-
-function NavCard({ to, icon, label, description }: NavCardProps) {
+function NavCard({ to, icon, label, description }: { to: string; icon: string; label: string; description: string }) {
   return (
     <Link to={to} style={{ textDecoration: 'none' }}>
       <Box bg="white" p={5} borderRadius="xl" shadow="apple" cursor="pointer"
@@ -46,13 +33,12 @@ export function VendorDashboardPage() {
   const [venues, setVenues] = useState<Venue[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     Promise.all([venueApi.getMyVenues(), bookingApi.getVendorBookings()])
-      .then(([vRes, bRes]) => {
-        setVenues(vRes.data);
-        setBookings(bRes.data);
-      })
+      .then(([vRes, bRes]) => { setVenues(vRes.data); setBookings(bRes.data); })
+      .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, []);
 
@@ -67,25 +53,26 @@ export function VendorDashboardPage() {
 
       {loading ? (
         <Flex justify="center" py={20}><Spinner size="xl" color="brand.500" /></Flex>
+      ) : error ? (
+        <Flex direction="column" align="center" py={16} gap={4}>
+          <Text color="red.500" fontWeight="medium">Failed to load dashboard data.</Text>
+          <Button size="sm" onClick={() => window.location.reload()} variant="outline">Retry</Button>
+        </Flex>
       ) : (
         <Stack gap={8}>
-          {/* Stats */}
           <SimpleGrid columns={{ base: 1, sm: 3 }} gap={4}>
-            <StatCard label="My Venues"      value={venues.length}  accent="brand.500" />
+            <StatCard label="My Venues"      value={venues.length}   accent="brand.500"  />
             <StatCard label="Total Bookings" value={bookings.length} accent="purple.400" />
-            <StatCard label="Pending"        value={pendingCount}   accent="orange.400" />
+            <StatCard label="Pending"        value={pendingCount}    accent="orange.400" />
           </SimpleGrid>
 
-          {/* Navigation */}
           <Box>
             <Text fontWeight="semibold" color="gray.600" fontSize="sm"
-              textTransform="uppercase" letterSpacing="wide" mb={3}>
-              Manage
-            </Text>
+              textTransform="uppercase" letterSpacing="wide" mb={3}>Manage</Text>
             <SimpleGrid columns={{ base: 1, sm: 3 }} gap={4}>
-              <NavCard to="/vendor/venues"   icon="🏛️" label="My Venues"
+              <NavCard to="/vendor/venues"    icon="🏛️" label="My Venues"
                 description="View and manage your venue listings" />
-              <NavCard to="/vendor/bookings" icon="📋" label="Bookings"
+              <NavCard to="/vendor/bookings"  icon="📋" label="Bookings"
                 description="Review and respond to booking requests" />
               <NavCard to="/vendor/analytics" icon="📊" label="Analytics"
                 description="Charts and insights for your venues" />

@@ -19,6 +19,7 @@ export function VenueDetailPage() {
   const [venue, setVenue] = useState<Venue | null>(null);
   const [timeslots, setTimeslots] = useState<Timeslot[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [selectedKws, setSelectedKws] = useState<string[]>([]);
   const [suitability, setSuitability] = useState<SuitabilityResult | null>(null);
   const [checking, setChecking] = useState(false);
@@ -28,6 +29,7 @@ export function VenueDetailPage() {
     const venueId = parseInt(id);
     Promise.all([venueApi.getVenueById(venueId), venueApi.getVenueTimeslots(venueId)])
       .then(([vRes, tRes]) => { setVenue(vRes.data); setTimeslots(tRes.data); })
+      .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, [id]);
 
@@ -40,23 +42,29 @@ export function VenueDetailPage() {
     try {
       const res = await venueApi.checkSuitability(venue.id, selectedKws.join(','));
       setSuitability(res.data);
-    } finally {
-      setChecking(false);
-    }
+    } finally { setChecking(false); }
   };
 
   if (loading) return <Flex justify="center" py={20}><Spinner size="xl" color="brand.500" /></Flex>;
-  if (!venue) return <Flex justify="center" py={20}><Text color="red.500">Venue not found.</Text></Flex>;
+  if (error)   return (
+    <Flex direction="column" align="center" py={20} gap={4}>
+      <Text color="red.500" fontWeight="medium">Failed to load venue details.</Text>
+      <Button size="sm" onClick={() => navigate('/venues')} variant="outline">Back to Venues</Button>
+    </Flex>
+  );
+  if (!venue)  return <Flex justify="center" py={20}><Text color="red.500">Venue not found.</Text></Flex>;
 
   const byDay = DAY_ORDER.reduce<Record<string, Timeslot[]>>((acc, day) => {
     acc[day] = timeslots.filter((t) => t.dayOfWeek === day);
     return acc;
   }, {});
 
+  const hasAnySlots = DAY_ORDER.some((d) => byDay[d]?.length > 0);
+
   return (
     <Box px={{ base: 4, md: 8 }} py={8} maxW="960px" mx="auto">
       <Button variant="ghost" size="sm" mb={4} onClick={() => navigate('/venues')} color="brand.500">
-        ← Back to Venues
+        Back to Venues
       </Button>
 
       {venue.imageUrl && (
@@ -73,7 +81,8 @@ export function VenueDetailPage() {
         </Box>
         <Flex gap={2} wrap="wrap">
           {venue.keywords.map((kw) => (
-            <Box key={kw} px={3} py={1} bg="brand.50" color="brand.700" fontSize="sm" fontWeight="medium" borderRadius="full">{kw}</Box>
+            <Box key={kw} px={3} py={1} bg="brand.50" color="brand.700"
+              fontSize="sm" fontWeight="medium" borderRadius="full">{kw}</Box>
           ))}
         </Flex>
       </Flex>
@@ -96,18 +105,14 @@ export function VenueDetailPage() {
           ))}
         </Flex>
         <Button size="sm" bg="brand.500" color="white" _hover={{ bg: 'brand.600' }}
-          onClick={handleCheckSuitability} loading={checking}
-          disabled={selectedKws.length === 0}>
+          onClick={handleCheckSuitability} loading={checking} disabled={selectedKws.length === 0}>
           Check Suitability
         </Button>
-
         {suitability && (
           <Box mt={4} p={4} borderRadius="lg"
             bg={suitability.suitable ? 'green.50' : 'red.50'}
-            border="1px solid"
-            borderColor={suitability.suitable ? 'green.200' : 'red.200'}>
-            <Text fontWeight="semibold" mb={2}
-              color={suitability.suitable ? 'green.700' : 'red.600'}>
+            border="1px solid" borderColor={suitability.suitable ? 'green.200' : 'red.200'}>
+            <Text fontWeight="semibold" mb={2} color={suitability.suitable ? 'green.700' : 'red.600'}>
               {suitability.suitable ? '✓ Suitable for your event' : '✗ May not be suitable'}
             </Text>
             <Stack gap={1}>
@@ -124,40 +129,48 @@ export function VenueDetailPage() {
 
       {/* Timeslot grid */}
       <Heading size="md" mb={4} color="gray.800">Available Timeslots</Heading>
-      <Stack gap={4}>
-        {DAY_ORDER.map((day) => {
-          const slots = byDay[day];
-          if (!slots || slots.length === 0) return null;
-          return (
-            <Box key={day}>
-              <Text fontWeight="semibold" color="gray.700" mb={2}>{day}</Text>
-              <SimpleGrid columns={{ base: 2, sm: 3, md: 6 }} gap={2}>
-                {slots.map((slot) => (
-                  <Box key={slot.id} p={3} borderRadius="lg" textAlign="center"
-                    bg={slot.isBlocked ? 'red.50' : slot.isBooked ? 'orange.50' : 'green.50'}
-                    border="1px solid"
-                    borderColor={slot.isBlocked ? 'red.200' : slot.isBooked ? 'orange.200' : 'green.200'}>
-                    <Text fontSize="xs" fontWeight="medium"
-                      color={slot.isBlocked ? 'red.600' : slot.isBooked ? 'orange.600' : 'green.700'}>
-                      {slot.startTime}–{slot.endTime}
-                    </Text>
-                    {slot.isBlocked ? (
-                      <Text fontSize="xs" color="red.500" mt={1}>Blocked</Text>
-                    ) : slot.isBooked ? (
-                      <Text fontSize="xs" color="orange.500" mt={1}>Booked</Text>
-                    ) : (
-                      <Button size="xs" mt={1} bg="green.500" color="white" _hover={{ bg: 'green.600' }}
-                        onClick={() => navigate(`/book/${venue.id}/${slot.id}`)}>
-                        Book
-                      </Button>
-                    )}
-                  </Box>
-                ))}
-              </SimpleGrid>
-            </Box>
-          );
-        })}
-      </Stack>
+
+      {!hasAnySlots ? (
+        <Box bg="white" p={8} borderRadius="xl" shadow="apple" textAlign="center">
+          <Text fontSize="xl" mb={2}>🗓️</Text>
+          <Text color="gray.500">No timeslots available for this venue yet.</Text>
+        </Box>
+      ) : (
+        <Stack gap={4}>
+          {DAY_ORDER.map((day) => {
+            const slots = byDay[day];
+            if (!slots || slots.length === 0) return null;
+            return (
+              <Box key={day}>
+                <Text fontWeight="semibold" color="gray.700" mb={2}>{day}</Text>
+                <SimpleGrid columns={{ base: 2, sm: 3, md: 6 }} gap={2}>
+                  {slots.map((slot) => (
+                    <Box key={slot.id} p={3} borderRadius="lg" textAlign="center"
+                      bg={slot.isBlocked ? 'red.50' : slot.isBooked ? 'orange.50' : 'green.50'}
+                      border="1px solid"
+                      borderColor={slot.isBlocked ? 'red.200' : slot.isBooked ? 'orange.200' : 'green.200'}>
+                      <Text fontSize="xs" fontWeight="medium"
+                        color={slot.isBlocked ? 'red.600' : slot.isBooked ? 'orange.600' : 'green.700'}>
+                        {slot.startTime}–{slot.endTime}
+                      </Text>
+                      {slot.isBlocked ? (
+                        <Text fontSize="xs" color="red.500" mt={1}>Blocked</Text>
+                      ) : slot.isBooked ? (
+                        <Text fontSize="xs" color="orange.500" mt={1}>Booked</Text>
+                      ) : (
+                        <Button size="xs" mt={1} bg="green.500" color="white" _hover={{ bg: 'green.600' }}
+                          onClick={() => navigate(`/book/${venue.id}/${slot.id}`)}>
+                          Book
+                        </Button>
+                      )}
+                    </Box>
+                  ))}
+                </SimpleGrid>
+              </Box>
+            );
+          })}
+        </Stack>
+      )}
     </Box>
   );
 }

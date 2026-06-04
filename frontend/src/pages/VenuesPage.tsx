@@ -1,4 +1,4 @@
-﻿import { Box, Flex, Heading, Input, SimpleGrid, Spinner, Text } from '@chakra-ui/react';
+﻿import { Box, Button, Flex, Heading, Input, SimpleGrid, Spinner, Text } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { venueApi } from '../api/venueApi';
@@ -11,13 +11,20 @@ export function VenuesPage() {
   const navigate = useNavigate();
   const [venues, setVenues] = useState<Venue[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [search, setSearch] = useState('');
   const [minCapacity, setMinCapacity] = useState('');
   const [selectedKeywords, setSelectedKeywords] = useState<string[]>([]);
 
-  useEffect(() => {
-    venueApi.getVenues().then((res) => setVenues(res.data)).finally(() => setLoading(false));
-  }, []);
+  const fetchVenues = () => {
+    setLoading(true); setError(false);
+    venueApi.getVenues()
+      .then((res) => setVenues(res.data))
+      .catch(() => setError(true))
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => { fetchVenues(); }, []);
 
   const toggleKeyword = (kw: string) =>
     setSelectedKeywords((prev) =>
@@ -37,7 +44,6 @@ export function VenuesPage() {
     <Box px={{ base: 4, md: 8 }} py={8} maxW="1200px" mx="auto">
       <Heading size="lg" mb={6} color="gray.800">Browse Venues</Heading>
 
-      {/* Filters */}
       <Flex gap={3} mb={4} wrap="wrap">
         <Input placeholder="Search by name or address..." value={search}
           onChange={(e) => setSearch(e.target.value)} maxW="320px" bg="white" />
@@ -45,7 +51,6 @@ export function VenuesPage() {
           onChange={(e) => setMinCapacity(e.target.value)} maxW="160px" bg="white" />
       </Flex>
 
-      {/* Keyword filters */}
       <Flex gap={2} mb={6} wrap="wrap">
         {KEYWORDS.map((kw) => (
           <Box key={kw} px={3} py={1} borderRadius="full" fontSize="sm" fontWeight="medium"
@@ -62,6 +67,15 @@ export function VenuesPage() {
 
       {loading ? (
         <Flex justify="center" py={20}><Spinner size="xl" color="brand.500" /></Flex>
+      ) : error ? (
+        <Flex direction="column" align="center" py={16} gap={4}>
+          <Text color="red.500" fontWeight="medium">Failed to load venues. Please check your connection.</Text>
+          <Button size="sm" onClick={fetchVenues} bg="brand.500" color="white" _hover={{ bg: 'brand.600' }}>
+            Retry
+          </Button>
+        </Flex>
+      ) : filtered.length === 0 && venues.length === 0 ? (
+        <Text color="gray.500" textAlign="center" py={12}>No venues are available yet.</Text>
       ) : filtered.length === 0 ? (
         <Text color="gray.500" textAlign="center" py={12}>No venues match your filters.</Text>
       ) : (
