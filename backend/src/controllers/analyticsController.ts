@@ -79,7 +79,8 @@ export async function utilization(req: Request, res: Response) {
 
   let qb = AppDataSource.getRepository(Booking)
     .createQueryBuilder('b')
-    .where('b.venueId IN (:...venueIds)', { venueIds });
+    .where('b.venueId IN (:...venueIds)', { venueIds })
+    .andWhere("b.status = 'accepted'");
 
   if (range === 'week') {
     const from = new Date(now); from.setDate(from.getDate() - 7);

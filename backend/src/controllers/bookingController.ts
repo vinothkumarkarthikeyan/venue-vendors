@@ -21,6 +21,12 @@ export async function createBooking(req: Request, res: Response) {
 
   const timeslot = await timeslotRepo.findOne({ where: { id: timeslotId } });
   if (!timeslot) { res.status(404).json({ error: 'Timeslot not found' }); return; }
+
+  // Ensure timeslot belongs to the requested venue
+  if (timeslot.venueId !== venueId) {
+    res.status(400).json({ error: 'Timeslot does not belong to this venue' });
+    return;
+  }
   if (timeslot.isBlocked) {
     res.status(400).json({ error: 'This timeslot is blocked and unavailable for booking' });
     return;

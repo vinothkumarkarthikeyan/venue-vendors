@@ -166,6 +166,9 @@ export async function updateBookingStatus(req: Request, res: Response) {
   if (booking.venue.vendorId !== req.user!.id) {
     res.status(403).json({ error: 'Access forbidden' }); return;
   }
+  if (booking.status !== 'pending') {
+    res.status(400).json({ error: 'Only pending bookings can be accepted or rejected' }); return;
+  }
 
   booking.status = status;
   await bookingRepo.save(booking);

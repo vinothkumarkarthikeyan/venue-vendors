@@ -3,6 +3,7 @@ import { AppDataSource } from '../data-source';
 import { Venue } from '../entity/Venue';
 import { User } from '../entity/User';
 import { Booking } from '../entity/Booking';
+import { Timeslot } from '../entity/Timeslot';
 
 // Hardcoded admin token — admin credentials are NOT stored in the database
 const ADMIN_TOKEN = 'vv-admin-static-token';
@@ -32,28 +33,59 @@ export const resolvers = {
 
     topVenues: async () => {
       const bookingRepo = AppDataSource.getRepository(Booking);
-      const results = await bookingRepo
+
+      // Step 1: get top 3 venues by total accepted booking count
+      const venueRanking = await bookingRepo
         .createQueryBuilder('b')
         .select('b.venueId', 'venueId')
         .addSelect('v.name', 'venueName')
         .addSelect('COUNT(b.id)', 'bookingCount')
-        .addSelect('b.timeslotId', 'timeslotId')
         .innerJoin('b.venue', 'v')
         .where("b.status = 'accepted'")
         .groupBy('b.venueId')
         .addGroupBy('v.name')
-        .addGroupBy('b.timeslotId')
         .orderBy('bookingCount', 'DESC')
         .limit(3)
         .getRawMany();
 
-      return results.map((r) => ({
-        venueId: r.venueId,
-        venueName: r.venueName,
-        bookingCount: parseInt(r.bookingCount),
-        mostPopularDay: 'TBD',
-        mostPopularSlot: 'TBD',
-      }));
+      const timeslotRepo = AppDataSource.getRepository(Timeslot);
+
+      // Step 2: for each top venue, find the most-booked timeslot
+      const results = await Promise.all(
+        venueRanking.map(async (r) => {
+          const popularSlot = await bookingRepo
+            .createQueryBuilder('b')
+            .select('b.timeslotId', 'timeslotId')
+            .addSelect('COUNT(b.id)', 'cnt')
+            .where('b.venueId = :venueId', { venueId: r.venueId })
+            .andWhere("b.status = 'accepted'")
+            .groupBy('b.timeslotId')
+            .orderBy('cnt', 'DESC')
+            .limit(1)
+            .getRawOne();
+
+          let mostPopularDay = 'N/A';
+          let mostPopularSlot = 'N/A';
+
+          if (popularSlot) {
+            const timeslot = await timeslotRepo.findOne({ where: { id: popularSlot.timeslotId } });
+            if (timeslot) {
+              mostPopularDay  = timeslot.dayOfWeek;
+              mostPopularSlot = `${timeslot.startTime}–${timeslot.endTime}`;
+            }
+          }
+
+          return {
+            venueId:        r.venueId,
+            venueName:      r.venueName,
+            bookingCount:   parseInt(r.bookingCount),
+            mostPopularDay,
+            mostPopularSlot,
+          };
+        })
+      );
+
+      return results;
     },
 
     topApplicants: async () => {
