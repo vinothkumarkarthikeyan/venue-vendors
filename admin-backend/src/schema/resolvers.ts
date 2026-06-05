@@ -1,11 +1,15 @@
-import { AuthenticationError, UserInputError } from 'apollo-server-express';
+﻿import { AuthenticationError, UserInputError } from 'apollo-server-express';
 import { AppDataSource } from '../data-source';
 import { Venue } from '../entity/Venue';
 import { User } from '../entity/User';
 import { Booking } from '../entity/Booking';
 import { Timeslot } from '../entity/Timeslot';
+import { PubSub } from 'graphql-subscriptions';
 
-// Hardcoded admin token — admin credentials are NOT stored in the database
+const pubsub = new PubSub();
+const VENUE_ON_SALE = 'VENUE_ON_SALE';
+
+// Hardcoded admin token â€” admin credentials are NOT stored in the database
 const ADMIN_TOKEN = 'vv-admin-static-token';
 
 function checkAdminAuth(context: { adminToken?: string }) {
@@ -71,7 +75,7 @@ export const resolvers = {
             const timeslot = await timeslotRepo.findOne({ where: { id: popularSlot.timeslotId } });
             if (timeslot) {
               mostPopularDay  = timeslot.dayOfWeek;
-              mostPopularSlot = `${timeslot.startTime}–${timeslot.endTime}`;
+              mostPopularSlot = `${timeslot.startTime}â€“${timeslot.endTime}`;
             }
           }
 
@@ -159,6 +163,20 @@ export const resolvers = {
       return true;
     },
 
+    notifyVenueDiscount: async (
+      _: unknown,
+      { venueId, discountPercent }: { venueId: number; discountPercent: number },
+      context: { adminToken?: string }
+    ) => {
+      checkAdminAuth(context);
+      const venueRepo = AppDataSource.getRepository(Venue);
+      const venue = await venueRepo.findOneOrFail({ where: { id: venueId } });
+      await pubsub.publish(VENUE_ON_SALE, {
+        venueOnSale: { venueId, venueName: venue.name, discountPercent },
+      });
+      return true;
+    },
+
     toggleFeatured: async (
       _: unknown,
       { id, isFeatured }: { id: number; isFeatured: boolean },
@@ -170,4 +188,11 @@ export const resolvers = {
       return venueRepo.findOneOrFail({ where: { id }, relations: { vendor: true } });
     },
   },
+  Subscription: {
+    venueOnSale: {
+      subscribe: () => (pubsub as any).asyncIterator([VENUE_ON_SALE]),
+    },
+  },
 };
+
+
