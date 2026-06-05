@@ -164,7 +164,7 @@ export function ManageVenuesPage() {
     if (!deleteId) return;
     setDeleting(true);
     try { await venueApi.deleteVenue(deleteId); setDeleteId(null); load(); }
-    catch { /* ignore */ } finally { setDeleting(false); }
+    catch (err: any) { setServerError(err.response?.data?.error || 'Failed to delete venue. Please try again.'); } finally { setDeleting(false); }
   };
 
   return (
@@ -237,12 +237,7 @@ export function ManageVenuesPage() {
           onChange={setForm} onSave={handleSave} onClose={() => setModalOpen(false)}
         />
       )}
-      {serverError && modalOpen && (
-        <Box position="fixed" bottom={4} left="50%" transform="translateX(-50%)"
-          bg="red.50" border="1px solid" borderColor="red.300" px={4} py={2} borderRadius="md" zIndex={1100}>
-          <Text fontSize="sm" color="red.600">{serverError}</Text>
-        </Box>
-      )}
+
 
       {/* Delete Confirm */}
       {deleteId && (
@@ -251,9 +246,14 @@ export function ManageVenuesPage() {
           onClick={() => setDeleteId(null)}>
           <Box bg="white" borderRadius="xl" p={6} w="90%" maxW="380px" onClick={(e) => e.stopPropagation()}>
             <Heading size="md" color="gray.800" mb={2}>Delete Venue</Heading>
-            <Text fontSize="sm" color="gray.500" mb={5}>
+            <Text fontSize="sm" color="gray.500" mb={3}>
               This will permanently delete the venue and all its timeslots and bookings. This cannot be undone.
             </Text>
+            {serverError && (
+              <Box bg="red.50" border="1px solid" borderColor="red.300" p={3} borderRadius="md" mb={3}>
+                <Text fontSize="sm" color="red.600">{serverError}</Text>
+              </Box>
+            )}
             <Flex gap={3}>
               <Button flex={1} variant="outline" onClick={() => setDeleteId(null)}>Cancel</Button>
               <Button flex={1} bg="red.500" color="white" _hover={{ bg: 'red.600' }}

@@ -147,7 +147,10 @@ export function ProfilePage() {
                 />
                 {avatarInput && (
                   <Button size="sm" variant="outline" type="button"
-                    onClick={() => setPreview(avatarInput.trim())}>
+                    onClick={() => {
+                      try { new URL(avatarInput.trim()); setPreview(avatarInput.trim()); }
+                      catch { setAvatarMsg("Please enter a valid URL before previewing"); }
+                    }}>
                     Preview
                   </Button>
                 )}

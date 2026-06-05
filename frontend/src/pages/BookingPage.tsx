@@ -4,15 +4,16 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { bookingApi } from '../api/bookingApi';
 import { venueApi } from '../api/venueApi';
 import { Timeslot, Venue } from '../types';
+import { toaster } from '../utils/toaster';
 
 export function BookingPage() {
   const { venueId, timeslotId } = useParams<{ venueId: string; timeslotId: string }>();
   const navigate = useNavigate();
-  const [venue, setVenue] = useState<Venue | null>(null);
+  const [venue, setVenue]       = useState<Venue | null>(null);
   const [timeslot, setTimeslot] = useState<Timeslot | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading]   = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError]       = useState('');
 
   useEffect(() => {
     if (!venueId || !timeslotId) return;
@@ -32,6 +33,11 @@ export function BookingPage() {
     setError('');
     try {
       await bookingApi.createBooking(venue.id, timeslot.id);
+      toaster.create({
+        title: 'Booking submitted',
+        description: 'Your request is pending vendor approval.',
+        type: 'success',
+      });
       navigate('/my-bookings');
     } catch (err: any) {
       setError(err.response?.data?.error || 'Booking failed. Please try again.');

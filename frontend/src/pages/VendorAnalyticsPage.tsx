@@ -30,6 +30,7 @@ export function VendorAnalyticsPage() {
   const [range, setRange]                           = useState<RangeOption>('month');
   const [loading, setLoading]                       = useState(true);
   const [utilLoading, setUtilLoading]               = useState(false);
+  const [error, setError]                           = useState(false);
 
   // Derive pie data from hirer tallies: aggregate across all venues
   const pieData = Object.values(
@@ -51,7 +52,7 @@ export function VendorAnalyticsPage() {
       setCombinedData(cRes.data.data);
       setVenueNames(cRes.data.venueNames);
       setUtilData(uRes.data);
-    }).finally(() => setLoading(false));
+    }).catch(() => setError(true)).finally(() => setLoading(false));
   }, []);
 
   const handleRangeChange = async (r: RangeOption) => {
@@ -70,6 +71,11 @@ export function VendorAnalyticsPage() {
 
       {loading ? (
         <Flex justify="center" py={20}><Spinner size="xl" color="brand.500" /></Flex>
+      ) : error ? (
+        <Flex direction="column" align="center" py={16} gap={4}>
+          <Text color="red.500" fontWeight="medium">Failed to load analytics data.</Text>
+          <Button size="sm" onClick={() => window.location.reload()} variant="outline">Retry</Button>
+        </Flex>
       ) : (
         <Stack gap={6}>
           <SimpleGrid columns={{ base: 1, lg: 2 }} gap={6}>

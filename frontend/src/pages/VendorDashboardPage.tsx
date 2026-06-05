@@ -74,6 +74,13 @@ export function VendorDashboardPage() {
             <StatCard label="Total Bookings" value={bookings.length} accent="purple.400" />
             <StatCard label="Pending"        value={pendingCount}    accent="orange.400" />
           </SimpleGrid>
+          {venues.length === 0 && (
+            <Box bg="blue.50" border="1px solid" borderColor="blue.200" p={4} borderRadius="lg">
+              <Text fontSize="sm" color="blue.700" fontWeight="medium">
+                👋 Welcome! You don't have any venues yet. Go to <strong>My Venues</strong> to add your first listing.
+              </Text>
+            </Box>
+          )}
 
           <Box>
             <Text fontWeight="semibold" color="gray.600" fontSize="sm"

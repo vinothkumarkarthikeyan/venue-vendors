@@ -16,15 +16,15 @@ function StarRating({ value }: { value: number }) {
   return (
     <Flex align="center" gap={0.5}>
       {Array.from({ length: full  }).map((_, i) => <Text key={`f${i}`} color="yellow.400" fontSize="sm">★</Text>)}
-      {half &&                                        <Text color="yellow.400"  fontSize="sm">½</Text>}
-      {Array.from({ length: empty }).map((_, i) => <Text key={`e${i}`} color="gray.300"   fontSize="sm">★</Text>)}
+      {half && <Text color="yellow.400" fontSize="sm">½</Text>}
+      {Array.from({ length: empty }).map((_, i) => <Text key={`e${i}`} color="gray.300" fontSize="sm">★</Text>)}
       <Text fontSize="xs" color="gray.500" ml={1}>{value.toFixed(1)}</Text>
     </Flex>
   );
 }
 
 function ComplianceBar({ value }: { value: number }) {
-  const pct = Math.min(100, Math.max(0, value));
+  const pct   = Math.min(100, Math.max(0, value));
   const color = pct >= 75 ? '#38A169' : pct >= 50 ? '#D69E2E' : '#E53E3E';
   return (
     <Flex align="center" gap={2}>
@@ -37,9 +37,10 @@ function ComplianceBar({ value }: { value: number }) {
 }
 
 export function VendorBookingsPage() {
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [bookings, setBookings]   = useState<Booking[]>([]);
+  const [loading, setLoading]     = useState(true);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
+  const [actionError, setActionError] = useState('');
 
   const load = () =>
     bookingApi.getVendorBookings().then((r) => setBookings(r.data)).finally(() => setLoading(false));
@@ -48,14 +49,29 @@ export function VendorBookingsPage() {
 
   const handleStatus = async (id: number, status: 'accepted' | 'rejected') => {
     setUpdatingId(id);
-    try { await bookingApi.updateBookingStatus(id, status); await load(); }
-    catch { /* ignore */ } finally { setUpdatingId(null); }
+    setActionError('');
+    try {
+      await bookingApi.updateBookingStatus(id, status);
+      await load();
+    } catch (err: any) {
+      setActionError(err.response?.data?.error || `Failed to ${status} booking. Please try again.`);
+    } finally {
+      setUpdatingId(null);
+    }
   };
 
   return (
     <Box px={{ base: 4, md: 8 }} py={8} maxW="1000px" mx="auto">
       <Heading size="lg" color="gray.800" mb={1}>Bookings</Heading>
-      <Text color="gray.500" mb={6}>{bookings.length} booking{bookings.length !== 1 ? 's' : ''} across all your venues</Text>
+      <Text color="gray.500" mb={actionError ? 3 : 6}>
+        {bookings.length} booking{bookings.length !== 1 ? 's' : ''} across all your venues
+      </Text>
+
+      {actionError && (
+        <Box bg="red.50" border="1px solid" borderColor="red.300" p={3} borderRadius="md" mb={4}>
+          <Text fontSize="sm" color="red.600">{actionError}</Text>
+        </Box>
+      )}
 
       {loading ? (
         <Flex justify="center" py={20}><Spinner size="xl" color="brand.500" /></Flex>
@@ -68,12 +84,11 @@ export function VendorBookingsPage() {
       ) : (
         <Stack gap={3}>
           {bookings.map((b) => {
-            const sc = STATUS_STYLE[b.status] || STATUS_STYLE.pending;
+            const sc      = STATUS_STYLE[b.status] || STATUS_STYLE.pending;
             const profile = b.hirer?.hirerProfile;
             return (
               <Box key={b.id} bg="white" p={5} borderRadius="xl" shadow="apple">
                 <Flex justify="space-between" align="flex-start" wrap="wrap" gap={4}>
-                  {/* Left: hirer + venue + time */}
                   <Box flex={1} minW="200px">
                     <Flex align="center" gap={2} mb={1}>
                       {b.hirer?.avatarUrl ? (
@@ -91,21 +106,15 @@ export function VendorBookingsPage() {
                       )}
                       <Text fontWeight="semibold" color="gray.800">{b.hirer?.username ?? '—'}</Text>
                     </Flex>
-
-                    {/* Stars */}
                     {profile !== undefined && (
-                      <Box mb={1}>
-                        <StarRating value={profile?.starsReceived ?? 0} />
-                      </Box>
+                      <Box mb={1}><StarRating value={profile?.starsReceived ?? 0} /></Box>
                     )}
-                    {/* Compliance */}
                     {profile !== undefined && (
                       <Box mb={2} maxW="160px">
                         <Text fontSize="xs" color="gray.400" mb={0.5}>Compliance</Text>
                         <ComplianceBar value={profile?.complianceScore ?? 0} />
                       </Box>
                     )}
-
                     <Text fontSize="sm" color="gray.600" fontWeight="medium">
                       {b.venue?.name ?? `Venue #${b.venueId}`}
                     </Text>
@@ -115,8 +124,6 @@ export function VendorBookingsPage() {
                       </Text>
                     )}
                   </Box>
-
-                  {/* Right: status + actions */}
                   <Flex direction="column" align="flex-end" gap={2}>
                     <Box px={3} py={1} bg={sc.bg} color={sc.color}
                       fontSize="sm" fontWeight="medium" borderRadius="full" textTransform="capitalize">
@@ -126,14 +133,10 @@ export function VendorBookingsPage() {
                       <Flex gap={2}>
                         <Button size="sm" bg="green.500" color="white" _hover={{ bg: 'green.600' }}
                           loading={updatingId === b.id}
-                          onClick={() => handleStatus(b.id, 'accepted')}>
-                          Accept
-                        </Button>
+                          onClick={() => handleStatus(b.id, 'accepted')}>Accept</Button>
                         <Button size="sm" bg="red.500" color="white" _hover={{ bg: 'red.600' }}
                           loading={updatingId === b.id}
-                          onClick={() => handleStatus(b.id, 'rejected')}>
-                          Reject
-                        </Button>
+                          onClick={() => handleStatus(b.id, 'rejected')}>Reject</Button>
                       </Flex>
                     )}
                   </Flex>

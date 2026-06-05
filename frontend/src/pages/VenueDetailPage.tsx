@@ -128,7 +128,14 @@ export function VenueDetailPage() {
       </Box>
 
       {/* Timeslot grid */}
-      <Heading size="md" mb={4} color="gray.800">Available Timeslots</Heading>
+      <Flex justify="space-between" align="center" mb={4} wrap="wrap" gap={3}>
+        <Heading size="md" color="gray.800">Available Timeslots</Heading>
+        <Flex gap={4} wrap="wrap">
+          <Flex align="center" gap={1.5}><Box w={3} h={3} bg="green.300" borderRadius="sm" /><Text fontSize="xs" color="gray.500">Available</Text></Flex>
+          <Flex align="center" gap={1.5}><Box w={3} h={3} bg="orange.300" borderRadius="sm" /><Text fontSize="xs" color="gray.500">Booked</Text></Flex>
+          <Flex align="center" gap={1.5}><Box w={3} h={3} bg="red.300" borderRadius="sm" /><Text fontSize="xs" color="gray.500">Blocked</Text></Flex>
+        </Flex>
+      </Flex>
 
       {!hasAnySlots ? (
         <Box bg="white" p={8} borderRadius="xl" shadow="apple" textAlign="center">

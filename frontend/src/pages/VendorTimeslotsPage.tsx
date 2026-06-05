@@ -19,6 +19,7 @@ export function VendorTimeslotsPage() {
   const [addError, setAddError] = useState('');
   const [adding, setAdding] = useState(false);
   const [togglingId, setTogglingId] = useState<number | null>(null);
+  const [toggleError, setToggleError] = useState('');
 
   const venueId = parseInt(id ?? '0');
 
@@ -33,11 +34,14 @@ export function VendorTimeslotsPage() {
 
   const handleToggleBlock = async (slot: Timeslot) => {
     setTogglingId(slot.id);
+    setToggleError('');
     try {
       slot.isBlocked
         ? await timeslotApi.unblockTimeslot(slot.id)
         : await timeslotApi.blockTimeslot(slot.id);
       await loadTimeslots();
+    } catch (err: any) {
+      setToggleError(err.response?.data?.error || 'Failed to update timeslot. Please try again.');
     } finally { setTogglingId(null); }
   };
 
@@ -69,6 +73,11 @@ export function VendorTimeslotsPage() {
         Back to My Venues
       </Button>
       <Heading size="lg" color="gray.800" mb={1}>{venue.name}</Heading>
+      {toggleError && (
+        <Box bg="red.50" border="1px solid" borderColor="red.300" p={3} borderRadius="md" mb={3}>
+          <Text fontSize="sm" color="red.600">{toggleError}</Text>
+        </Box>
+      )}
       <Text color="gray.500" mb={6}>Manage timeslots · {timeslots.length} total</Text>
 
       <Stack gap={5} mb={8}>

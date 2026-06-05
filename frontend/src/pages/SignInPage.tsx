@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { isValidEmail } from '../utils/formUtils';
 
 export function SignInPage() {
   const { signIn, user } = useAuth();
@@ -20,6 +21,7 @@ export function SignInPage() {
     e.preventDefault();
     setError('');
     if (!email || !password) { setError('Email and password are required'); return; }
+    if (!isValidEmail(email)) { setError('Enter a valid email address'); return; }
     setLoading(true);
     try {
       const u = await signIn(email, password);
