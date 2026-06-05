@@ -27,7 +27,7 @@ export class Venue {
   @Column()
   capacity!: number;
 
-  @Column({ nullable: true, length: 500 })
+  @Column({ type: 'varchar', nullable: true, length: 500 })
   imageUrl!: string | null;
 
   @Column({ default: false })

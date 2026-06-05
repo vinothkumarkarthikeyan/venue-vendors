@@ -4,7 +4,7 @@ import express from 'express';
 import { ApolloServer } from 'apollo-server-express';
 import { makeExecutableSchema } from '@graphql-tools/schema';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { useServer } = require('graphql-ws/dist/use/ws.cjs') as { useServer: Function };
+const { useServer } = require('graphql-ws/use/ws') as { useServer: Function };
 import { WebSocketServer } from 'ws';
 import { typeDefs } from './schema/typeDefs';
 import { resolvers } from './schema/resolvers';
