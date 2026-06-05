@@ -7,13 +7,27 @@ export async function updateProfile(req: Request, res: Response) {
   const userRepo = AppDataSource.getRepository(User);
 
   const user = await userRepo.findOne({ where: { id: req.user!.id } });
-  if (!user) {
-    res.status(404).json({ error: 'User not found' });
-    return;
+  if (!user) { res.status(404).json({ error: 'User not found' }); return; }
+
+  // Validate username if provided
+  if (username !== undefined) {
+    if (!username || !username.trim()) {
+      res.status(400).json({ error: 'Username cannot be empty' }); return;
+    }
+    if (username.trim().length > 100) {
+      res.status(400).json({ error: 'Username must be 100 characters or fewer' }); return;
+    }
   }
 
-  if (username !== undefined) user.username = username;
-  if (avatarUrl !== undefined) user.avatarUrl = avatarUrl;
+  // Validate avatarUrl if provided
+  if (avatarUrl !== undefined && avatarUrl) {
+    try { new URL(avatarUrl); } catch {
+      res.status(400).json({ error: 'Avatar URL must be a valid URL' }); return;
+    }
+  }
+
+  if (username !== undefined) user.username = username.trim();
+  if (avatarUrl !== undefined) user.avatarUrl = avatarUrl || null;
 
   await userRepo.save(user);
   const { password: _, ...rest } = user;
