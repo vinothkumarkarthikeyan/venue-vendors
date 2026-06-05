@@ -3,11 +3,13 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { venueApi } from '../api/venueApi';
 import { VenueCard } from '../components/common/VenueCard';
+import { useDiscountSubscription } from '../hooks/useDiscountSubscription';
 import { Venue } from '../types';
 
 const KEYWORDS = ['tennis', 'dinner', 'classical music', 'rock concert', 'birthday', 'wedding'];
 
 export function VenuesPage() {
+  const discount = useDiscountSubscription();
   const navigate = useNavigate();
   const [venues, setVenues] = useState<Venue[]>([]);
   const [loading, setLoading] = useState(true);
@@ -42,6 +44,13 @@ export function VenuesPage() {
 
   return (
     <Box px={{ base: 4, md: 8 }} py={8} maxW="1200px" mx="auto">
+      {discount && (
+        <Box bg="red.50" border="1px solid" borderColor="red.400" p={4} mb={4} borderRadius="lg">
+          <Text fontWeight="bold" color="red.600">
+            ⚠️ Flash Sale: <strong>{discount.venueName}</strong> is now {discount.discountPercent}% OFF!
+          </Text>
+        </Box>
+      )}
       <Heading size="lg" mb={6} color="gray.800">Browse Venues</Heading>
 
       <Flex gap={3} mb={4} wrap="wrap">

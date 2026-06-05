@@ -1,6 +1,7 @@
 ﻿import { Box, Button, Flex, Heading, SimpleGrid, Spinner, Stack, Text } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useDiscountSubscription } from '../hooks/useDiscountSubscription';
 import { bookingApi } from '../api/bookingApi';
 import { venueApi } from '../api/venueApi';
 import { useAuth } from '../context/AuthContext';
@@ -29,6 +30,7 @@ function NavCard({ to, icon, label, description }: { to: string; icon: string; l
 }
 
 export function VendorDashboardPage() {
+  const discount = useDiscountSubscription();
   const { user } = useAuth();
   const [venues, setVenues] = useState<Venue[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -46,6 +48,13 @@ export function VendorDashboardPage() {
 
   return (
     <Box px={{ base: 4, md: 8 }} py={8} maxW="960px" mx="auto">
+      {discount && (
+        <Box bg="red.50" border="1px solid" borderColor="red.400" p={4} mb={4} borderRadius="lg">
+          <Text fontWeight="bold" color="red.600">
+            ⚠️ Flash Sale: <strong>{discount.venueName}</strong> is now {discount.discountPercent}% OFF!
+          </Text>
+        </Box>
+      )}
       <Box mb={8}>
         <Heading size="lg" color="gray.800">Vendor Dashboard</Heading>
         <Text color="gray.500" mt={1}>Welcome back, {user?.username}</Text>
