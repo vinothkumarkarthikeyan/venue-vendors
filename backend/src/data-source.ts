@@ -16,7 +16,7 @@ export const AppDataSource = new DataSource({
   username: process.env.DB_USER,
   password: process.env.DB_PASS,
   database: process.env.DB_NAME,
-  synchronize: true, // set to false before Render deployment — use migrations instead
+  synchronize: false, // Tables already created by seed — do NOT auto-sync in production
   logging: false,
   entities: [User, Venue, Timeslot, Booking, HirerProfile],
   options: {
