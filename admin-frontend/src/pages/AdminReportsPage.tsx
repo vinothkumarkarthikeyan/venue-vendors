@@ -1,4 +1,4 @@
-﻿import React, { useRef } from 'react';
+import React, { useRef } from 'react';
 import { Box, Button, Flex, Heading, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { gql, useQuery } from '@apollo/client';
 import { useNavigate } from 'react-router-dom';
@@ -6,6 +6,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   PieChart, Pie, Cell, ResponsiveContainer,
 } from 'recharts';
+import html2pdf from 'html2pdf.js';
 
 const TOP_VENUES_QUERY = gql`
   query TopVenues {
@@ -31,8 +32,6 @@ const AdminReportsPage: React.FC = () => {
 
   const handleDownloadPDF = async () => {
     if (!reportRef.current) return;
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const html2pdf = require('html2pdf.js');
     html2pdf()
       .set({
         margin:     10,

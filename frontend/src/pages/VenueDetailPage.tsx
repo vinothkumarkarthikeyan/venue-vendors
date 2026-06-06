@@ -1,4 +1,4 @@
-﻿import { Box, Button, Flex, Heading, SimpleGrid, Spinner, Stack, Text } from '@chakra-ui/react';
+import { Box, Button, Flex, Heading, SimpleGrid, Spinner, Stack, Text } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { venueApi } from '../api/venueApi';
@@ -128,56 +128,89 @@ export function VenueDetailPage() {
       </Box>
 
       {/* Timeslot grid */}
-      <Flex justify="space-between" align="center" mb={4} wrap="wrap" gap={3}>
-        <Heading size="md" color="gray.800">Available Timeslots</Heading>
-        <Flex gap={4} wrap="wrap">
-          <Flex align="center" gap={1.5}><Box w={3} h={3} bg="green.300" borderRadius="sm" /><Text fontSize="xs" color="gray.500">Available</Text></Flex>
-          <Flex align="center" gap={1.5}><Box w={3} h={3} bg="orange.300" borderRadius="sm" /><Text fontSize="xs" color="gray.500">Booked</Text></Flex>
-          <Flex align="center" gap={1.5}><Box w={3} h={3} bg="red.300" borderRadius="sm" /><Text fontSize="xs" color="gray.500">Blocked</Text></Flex>
+      <Box bg="white" p={{ base: 5, md: 8 }} borderRadius="2xl" shadow="apple" mb={8} border="1px solid" borderColor="gray.100">
+        <Flex justify="space-between" align="center" mb={8} wrap="wrap" gap={4}>
+          <Box>
+            <Heading size="md" color="gray.800" fontWeight="bold">Reserve Your Slot</Heading>
+            <Text fontSize="sm" color="gray.500" mt={1}>Select a suitable time for your event.</Text>
+          </Box>
+          <Flex gap={4} wrap="wrap" bg="gray.50" p={2} borderRadius="full" px={5} border="1px solid" borderColor="gray.100">
+            <Flex align="center" gap={2}><Box w={2.5} h={2.5} bg="brand.400" borderRadius="full" /><Text fontSize="xs" fontWeight="medium" color="gray.600">Available</Text></Flex>
+            <Flex align="center" gap={2}><Box w={2.5} h={2.5} bg="orange.400" borderRadius="full" /><Text fontSize="xs" fontWeight="medium" color="gray.600">Booked</Text></Flex>
+            <Flex align="center" gap={2}><Box w={2.5} h={2.5} bg="red.400" borderRadius="full" /><Text fontSize="xs" fontWeight="medium" color="gray.600">Blocked</Text></Flex>
+          </Flex>
         </Flex>
-      </Flex>
 
-      {!hasAnySlots ? (
-        <Box bg="white" p={8} borderRadius="xl" shadow="apple" textAlign="center">
-          <Text fontSize="xl" mb={2}>🗓️</Text>
-          <Text color="gray.500">No timeslots available for this venue yet.</Text>
-        </Box>
-      ) : (
-        <Stack gap={4}>
-          {DAY_ORDER.map((day) => {
-            const slots = byDay[day];
-            if (!slots || slots.length === 0) return null;
-            return (
-              <Box key={day}>
-                <Text fontWeight="semibold" color="gray.700" mb={2}>{day}</Text>
-                <SimpleGrid columns={{ base: 2, sm: 3, md: 6 }} gap={2}>
-                  {slots.map((slot) => (
-                    <Box key={slot.id} p={3} borderRadius="lg" textAlign="center"
-                      bg={slot.isBlocked ? 'red.50' : slot.isBooked ? 'orange.50' : 'green.50'}
-                      border="1px solid"
-                      borderColor={slot.isBlocked ? 'red.200' : slot.isBooked ? 'orange.200' : 'green.200'}>
-                      <Text fontSize="xs" fontWeight="medium"
-                        color={slot.isBlocked ? 'red.600' : slot.isBooked ? 'orange.600' : 'green.700'}>
-                        {slot.startTime}–{slot.endTime}
-                      </Text>
-                      {slot.isBlocked ? (
-                        <Text fontSize="xs" color="red.500" mt={1}>Blocked</Text>
-                      ) : slot.isBooked ? (
-                        <Text fontSize="xs" color="orange.500" mt={1}>Booked</Text>
-                      ) : (
-                        <Button size="xs" mt={1} bg="green.500" color="white" _hover={{ bg: 'green.600' }}
-                          onClick={() => navigate(`/book/${venue.id}/${slot.id}`)}>
-                          Book
-                        </Button>
-                      )}
+        {!hasAnySlots ? (
+          <Flex direction="column" align="center" justify="center" py={12} bg="gray.50" borderRadius="xl" border="1px dashed" borderColor="gray.200">
+            <Text fontSize="4xl" mb={3}>🗓️</Text>
+            <Text fontWeight="medium" color="gray.600">No timeslots available</Text>
+            <Text fontSize="sm" color="gray.400" mt={1}>The vendor hasn't set up availability yet.</Text>
+          </Flex>
+        ) : (
+          <Stack gap={6}>
+            {DAY_ORDER.map((day) => {
+              const slots = byDay[day];
+              if (!slots || slots.length === 0) return null;
+              return (
+                <Box key={day} bg="gray.50" p={5} borderRadius="xl" border="1px solid" borderColor="gray.100" transition="all 0.2s" _hover={{ bg: 'white', shadow: 'sm', borderColor: 'gray.200' }}>
+                  <Flex align="center" mb={4}>
+                    <Box bg="white" px={4} py={1.5} borderRadius="lg" shadow="sm" border="1px solid" borderColor="gray.200">
+                      <Text fontWeight="bold" color="gray.700" fontSize="sm" textTransform="uppercase" letterSpacing="widest">{day}</Text>
                     </Box>
-                  ))}
-                </SimpleGrid>
-              </Box>
-            );
-          })}
-        </Stack>
-      )}
+                    <Box flex={1} h="1px" bg="gray.200" ml={4} />
+                  </Flex>
+                  <SimpleGrid columns={{ base: 2, sm: 3, md: 4, lg: 6 }} gap={4}>
+                    {slots.map((slot) => {
+                      const isAvailable = !slot.isBlocked && !slot.isBooked;
+                      return (
+                        <Box key={slot.id} p={3} borderRadius="xl" textAlign="center"
+                          position="relative" overflow="hidden"
+                          transition="all 0.2s cubic-bezier(0.4, 0, 0.2, 1)"
+                          bg={isAvailable ? 'white' : slot.isBooked ? 'orange.50' : 'red.50'}
+                          border="1px solid"
+                          borderColor={isAvailable ? 'brand.200' : slot.isBooked ? 'orange.200' : 'red.200'}
+                          shadow={isAvailable ? 'sm' : 'none'}
+                          opacity={isAvailable ? 1 : 0.75}
+                          _hover={isAvailable ? { transform: 'translateY(-3px)', shadow: 'md', borderColor: 'brand.400' } : {}}>
+                          
+                          <Text fontSize="sm" fontWeight="bold" letterSpacing="tight"
+                            color={isAvailable ? 'brand.700' : slot.isBooked ? 'orange.700' : 'red.700'}>
+                            {slot.startTime} <Text as="span" color="gray.400" fontWeight="normal" mx={0.5}>→</Text> {slot.endTime}
+                          </Text>
+                          
+                          <Box mt={3}>
+                            {slot.isBlocked ? (
+                              <Flex align="center" justify="center" gap={1.5} py={1}>
+                                <Box w={1.5} h={1.5} borderRadius="full" bg="red.500" />
+                                <Text fontSize="xs" fontWeight="bold" color="red.600" textTransform="uppercase" letterSpacing="wider">Blocked</Text>
+                              </Flex>
+                            ) : slot.isBooked ? (
+                              <Flex align="center" justify="center" gap={1.5} py={1}>
+                                <Box w={1.5} h={1.5} borderRadius="full" bg="orange.500" />
+                                <Text fontSize="xs" fontWeight="bold" color="orange.600" textTransform="uppercase" letterSpacing="wider">Booked</Text>
+                              </Flex>
+                            ) : (
+                              <Button size="sm" w="full" bg="brand.50" color="brand.600"
+                                _hover={{ bg: 'brand.500', color: 'white', transform: 'scale(1.02)' }}
+                                _active={{ transform: 'scale(0.98)' }}
+                                transition="all 0.2s"
+                                borderRadius="lg" fontWeight="bold"
+                                onClick={() => navigate(`/book/${venue.id}/${slot.id}`)}>
+                                Reserve
+                              </Button>
+                            )}
+                          </Box>
+                        </Box>
+                      );
+                    })}
+                  </SimpleGrid>
+                </Box>
+              );
+            })}
+          </Stack>
+        )}
+      </Box>
     </Box>
   );
 }

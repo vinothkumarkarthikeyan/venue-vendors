@@ -23,7 +23,7 @@ export async function createBooking(req: Request, res: Response) {
   if (!timeslot) { res.status(404).json({ error: 'Timeslot not found' }); return; }
 
   // Ensure timeslot belongs to the requested venue
-  if (timeslot.venueId !== venueId) {
+  if (Number(timeslot.venueId) !== Number(venueId)) {
     res.status(400).json({ error: 'Timeslot does not belong to this venue' });
     return;
   }
