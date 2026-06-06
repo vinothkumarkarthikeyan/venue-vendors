@@ -5,7 +5,8 @@
  * and NO business logic. All data transformation and API calls live in VendorAnalyticsPage.tsx.
  * This isolates visual representation from structural and functional logic, making each
  * chart independently testable and reusable with any data source without modification.
- */import { Text } from '@chakra-ui/react';
+ */
+import { Text } from '@chakra-ui/react';
 import {
   Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';

@@ -5,6 +5,14 @@ import { useAuth, SignUpData } from '../context/AuthContext';
 import { UserRole } from '../types';
 import { isValidEmail, isStrongPassword } from '../utils/formUtils';
 
+// Live password requirement rules — shown as a checklist as the user types.
+const PASSWORD_RULES: { label: string; test: (p: string) => boolean }[] = [
+  { label: 'At least 6 characters', test: (p) => p.length >= 6 },
+  { label: 'One uppercase letter',  test: (p) => /[A-Z]/.test(p) },
+  { label: 'One lowercase letter',  test: (p) => /[a-z]/.test(p) },
+  { label: 'One special character', test: (p) => /[^A-Za-z0-9]/.test(p) },
+];
+
 export function SignUpPage() {
   const { signUp } = useAuth();
   const navigate = useNavigate();
@@ -85,6 +93,19 @@ export function SignUpPage() {
               <Box>
                 <Text fontSize="sm" fontWeight="medium" color="gray.700" mb={1}>Password</Text>
                 <Input type="password" placeholder="Min 6 chars, upper, lower, special" value={password} onChange={(e) => setPassword(e.target.value)} />
+                {password && (
+                  <Stack gap={0.5} mt={2}>
+                    {PASSWORD_RULES.map((rule) => {
+                      const ok = rule.test(password);
+                      return (
+                        <Flex key={rule.label} align="center" gap={1.5}>
+                          <Text fontSize="xs" color={ok ? 'green.500' : 'gray.400'}>{ok ? '✓' : '○'}</Text>
+                          <Text fontSize="xs" color={ok ? 'green.600' : 'gray.500'}>{rule.label}</Text>
+                        </Flex>
+                      );
+                    })}
+                  </Stack>
+                )}
                 {errors.password && <Text fontSize="xs" color="red.500" mt={1}>{errors.password}</Text>}
               </Box>
               <Box>

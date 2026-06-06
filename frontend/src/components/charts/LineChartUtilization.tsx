@@ -5,7 +5,8 @@
  * and NO business logic. All data transformation and API calls live in VendorAnalyticsPage.tsx.
  * This isolates visual representation from structural and functional logic, making each
  * chart independently testable and reusable with any data source without modification.
- */import { Text } from '@chakra-ui/react';
+ */
+import { Text } from '@chakra-ui/react';
 import {
   CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
@@ -34,7 +35,7 @@ export function LineChartUtilization({ data, range }: Props) {
         <Tooltip labelFormatter={(v) => formatTick(v as string, range)} />
         <Legend />
         <Line type="monotone" dataKey="count" name="Bookings"
-          stroke="#007AFF" strokeWidth={2} dot={{ r: 3 }} activeDot={{ r: 5 }} />
+          stroke="#007AFF" strokeWidth={2} dot={{ r: 3 }} activeDot={{ r: 5 }} animationDuration={800} />
       </LineChart>
     </ResponsiveContainer>
   );

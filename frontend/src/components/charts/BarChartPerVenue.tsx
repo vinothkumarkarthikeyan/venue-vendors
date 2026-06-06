@@ -5,7 +5,8 @@
  * and NO business logic. All data transformation and API calls live in VendorAnalyticsPage.tsx.
  * This isolates visual representation from structural and functional logic, making each
  * chart independently testable and reusable with any data source without modification.
- */import { Box, Text } from '@chakra-ui/react';
+ */
+import { Box, Text } from '@chakra-ui/react';
 import {
   Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
@@ -30,7 +31,7 @@ export function BarChartPerVenue({ venues }: Props) {
               <XAxis dataKey="hirerName" tick={{ fontSize: 12 }} />
               <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
               <Tooltip />
-              <Bar dataKey="bookingCount" name="Bookings" fill="#007AFF" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="bookingCount" name="Bookings" fill="#007AFF" radius={[4, 4, 0, 0]} animationDuration={800} />
             </BarChart>
           </ResponsiveContainer>
         </Box>
