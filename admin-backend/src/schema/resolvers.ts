@@ -1,4 +1,4 @@
-﻿import { AuthenticationError, UserInputError } from 'apollo-server-express';
+import { AuthenticationError, UserInputError } from 'apollo-server-express';
 import { AppDataSource } from '../data-source';
 import { Venue } from '../entity/Venue';
 import { User } from '../entity/User';
@@ -190,7 +190,7 @@ export const resolvers = {
   },
   Subscription: {
     venueOnSale: {
-      subscribe: () => (pubsub as any).asyncIterator([VENUE_ON_SALE]),
+      subscribe: () => (pubsub as any).asyncIterableIterator([VENUE_ON_SALE]),
     },
   },
 };
