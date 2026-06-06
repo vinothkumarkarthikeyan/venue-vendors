@@ -21,7 +21,12 @@ const SUBSCRIPTION = `
   }
 `;
 
-export function useDiscountSubscription(): DiscountNotification | null {
+interface UseDiscountSubscription {
+  notification: DiscountNotification | null;
+  dismiss: () => void;
+}
+
+export function useDiscountSubscription(): UseDiscountSubscription {
   const [notification, setNotification] = useState<DiscountNotification | null>(null);
 
   useEffect(() => {
@@ -44,5 +49,5 @@ export function useDiscountSubscription(): DiscountNotification | null {
     };
   }, []);
 
-  return notification;
+  return { notification, dismiss: () => setNotification(null) };
 }
