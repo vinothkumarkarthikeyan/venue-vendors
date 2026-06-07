@@ -1,6 +1,6 @@
 [![Open in Visual Studio Code](https://classroom.github.com/assets/open-in-vscode-2e0aaae1b6195c2367325f4f02e2d04e9abb55f0b24a779b69b11b9e10269abc.svg)](https://classroom.github.com/online_ide?assignment_repo_id=23847816&assignment_repo_type=AssignmentRepo)
 
-# Venue Vendors (VV) — Assignment 2
+# Venue Vendors (VV) - Assignment 2
 
 Full-stack venue booking platform for COSC2938 Further Web Programming, RMIT Semester 1 2026.
 
@@ -27,10 +27,10 @@ Full-stack venue booking platform for COSC2938 Further Web Programming, RMIT Sem
 
 ## Project Structure
 ```
-frontend/        React TS — hirer & vendor app (Chakra UI, React Router v6, Axios, Recharts)
-backend/         Node + Express + TypeORM — REST API (bcrypt, JWT)
-admin-frontend/  React TS — admin dashboard (Apollo Client)
-admin-backend/   Apollo Server — GraphQL API + subscriptions (graphql-ws)
+frontend/        React TS - hirer & vendor app (Chakra UI, React Router v6, Axios, Recharts)
+backend/         Node + Express + TypeORM - REST API (bcrypt, JWT)
+admin-frontend/  React TS - admin dashboard (Apollo Client)
+admin-backend/   Apollo Server - GraphQL API + subscriptions (graphql-ws)
 ```
 Database: Cloud MS SQL Server (AWS RDS). Five tables: `users`, `venues`, `timeslots`, `bookings`, `hirer_profiles`.
 
@@ -56,7 +56,7 @@ JWT_EXPIRES_IN=7d
 PORT=4000
 FRONTEND_URL=http://localhost:3000
 ```
-**`admin-backend/.env`** — same DB_* keys plus `PORT=5000`.
+**`admin-backend/.env`** - same DB_* keys plus `PORT=5000`.
 **`frontend/.env`**
 ```
 REACT_APP_API_URL=http://localhost:4000/api
@@ -106,35 +106,35 @@ A full manual testing guide with sample data and rubric mapping is in [`setupand
 ## References
 
 ### Third-Party Libraries
-- **React** — https://react.dev/
-- **Chakra UI v3** — https://www.chakra-ui.com/
-- **React Router v6/v7** — https://reactrouter.com/
-- **Axios** — https://axios-http.com/
-- **Recharts** (charts) — https://recharts.org/
-- **html2pdf.js** (report PDF export) — https://github.com/eKoopmans/html2pdf.js
-- **TypeORM** — https://typeorm.io/
-- **Apollo Server v3 / Apollo Client** — https://www.apollographql.com/docs/
-- **graphql-ws / graphql-subscriptions** (real-time subscriptions) — https://the-guild.dev/graphql/ws
-- **bcrypt** — https://github.com/kelektiv/node.bcrypt.js
-- **jsonwebtoken** — https://github.com/auth0/node-jsonwebtoken
-- **mssql** driver — https://github.com/tediousjs/node-mssql
+- **React** - https://react.dev/
+- **Chakra UI v3** - https://www.chakra-ui.com/
+- **React Router v6/v7** - https://reactrouter.com/
+- **Axios** - https://axios-http.com/
+- **Recharts** (charts) - https://recharts.org/
+- **html2pdf.js** (report PDF export) - https://github.com/eKoopmans/html2pdf.js
+- **TypeORM** - https://typeorm.io/
+- **Apollo Server v3 / Apollo Client** - https://www.apollographql.com/docs/
+- **graphql-ws / graphql-subscriptions** (real-time subscriptions) - https://the-guild.dev/graphql/ws
+- **bcrypt** - https://github.com/kelektiv/node.bcrypt.js
+- **jsonwebtoken** - https://github.com/auth0/node-jsonwebtoken
+- **mssql** driver - https://github.com/tediousjs/node-mssql
 
 ### Course Materials
 - RMIT COSC2938 Week 1–11 lectorial recordings, slides, and practical exercises (used as reference for TypeORM entity setup, JWT auth middleware patterns, and Apollo Server configuration).
-- Assignment 1 codebase (the team's own) — used as the front-end starting point.
+- Assignment 1 codebase (the team's own) - used as the front-end starting point.
 
 ### Digital Assets (royalty-free)
-- Venue images — Unsplash (https://unsplash.com/)
-- Avatars — UI Faces (https://uifaces.co/)
-- Icons — Google Material Icons (https://fonts.google.com/icons)
+- Venue images - Unsplash (https://unsplash.com/)
+- Avatars - UI Faces (https://uifaces.co/)
+- Icons - Google Material Icons (https://fonts.google.com/icons)
 
 ### Design & Tooling
-- **Stitch** — wireframes & UI prototyping.
-- **Apple Human Interface Guidelines** — inspiration for the glassmorphism effects and minimal visual hierarchy.
+- **Stitch** - wireframes & UI prototyping.
+- **Apple Human Interface Guidelines** - inspiration for the glassmorphism effects and minimal visual hierarchy.
 
 ### Use of Generative AI
 
 
-- **Gemini** was used **only** to generate dummy/sample data for development and testing — specifically the curated venue list and the seed records (vendors, hirers, venues) in `backend/src/seed.ts`.
+- **Gemini** was used **only** to generate dummy/sample data for development and testing - specifically the curated venue list and the seed records (vendors, hirers, venues) in `backend/src/seed.ts`.
 
 No generative AI was used to write the application's source code. All application logic was implemented by the team.
