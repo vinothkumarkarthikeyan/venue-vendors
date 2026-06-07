@@ -21,6 +21,7 @@ export interface Venue {
   isFeatured: boolean;
   keywords: string[];
   vendorId: number;
+  discountPercent: number;
 }
 
 export interface Timeslot {

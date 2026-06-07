@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createClient } from 'graphql-ws';
+import { Venue } from '../types';
 
 interface DiscountNotification {
   venueId: number;
@@ -26,8 +27,18 @@ interface UseDiscountSubscription {
   dismiss: () => void;
 }
 
-export function useDiscountSubscription(): UseDiscountSubscription {
+export function useDiscountSubscription(venues?: Venue[]): UseDiscountSubscription {
   const [notification, setNotification] = useState<DiscountNotification | null>(null);
+  const [userDismissed, setUserDismissed] = useState(false);
+
+  useEffect(() => {
+    if (venues && venues.length > 0 && !notification && !userDismissed) {
+      const activeSale = venues.filter(v => v.discountPercent > 0).sort((a, b) => b.discountPercent - a.discountPercent)[0];
+      if (activeSale) {
+        setNotification({ venueId: activeSale.id, venueName: activeSale.name, discountPercent: activeSale.discountPercent });
+      }
+    }
+  }, [venues, notification, userDismissed]);
 
   useEffect(() => {
     const client = createClient({ url: WS_URL });
@@ -36,7 +47,14 @@ export function useDiscountSubscription(): UseDiscountSubscription {
       { query: SUBSCRIPTION },
       {
         next: ({ data }: any) => {
-          if (data?.venueOnSale) setNotification(data.venueOnSale);
+          if (data?.venueOnSale) {
+            if (data.venueOnSale.discountPercent === 0) {
+              setNotification(null);
+            } else {
+              setNotification(data.venueOnSale);
+              setUserDismissed(false);
+            }
+          }
         },
         error: () => {},
         complete: () => {},
@@ -49,5 +67,11 @@ export function useDiscountSubscription(): UseDiscountSubscription {
     };
   }, []);
 
-  return { notification, dismiss: () => setNotification(null) };
+  return { 
+    notification, 
+    dismiss: () => {
+      setNotification(null);
+      setUserDismissed(true);
+    } 
+  };
 }

@@ -1,6 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
-import { Layout } from './components/layout';
+import { Layout } from './components/layout/Layout';
 import { Toaster } from './components/ui/Toaster';
 import { PrivateRoute } from './components/common/PrivateRoute';
 

@@ -2,16 +2,10 @@ import { Box, Flex, Text } from '@chakra-ui/react';
 import { useEffect } from 'react';
 import { useDiscountSubscription } from '../../hooks/useDiscountSubscription';
 import { toaster } from '../../utils/toaster';
+import { Venue } from '../../types';
 
-/*
- * Real-time flash-sale banner driven by a GraphQL subscription (HD requirement).
- * When an admin publishes `venueOnSale`, every connected hirer and vendor receives
- * the event over a WebSocket and this banner animates in simultaneously. The venue
- * name is shown red + bold with a warning, the banner is dismissible, and a toast
- * is fired so the alert is noticed even if the banner is scrolled out of view.
- */
-export function DiscountBanner() {
-  const { notification, dismiss } = useDiscountSubscription();
+export function DiscountBanner({ venues }: { venues?: Venue[] }) {
+  const { notification, dismiss } = useDiscountSubscription(venues);
 
   // Fire a toast the moment a new notification arrives.
   useEffect(() => {

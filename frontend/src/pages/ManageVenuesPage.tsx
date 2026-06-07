@@ -1,8 +1,8 @@
-﻿import {
+import {
   Box, Button, Flex, Heading, Input, SimpleGrid,
   Spinner, Stack, Text,
 } from '@chakra-ui/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { venueApi } from '../api/venueApi';
 import { Venue } from '../types';

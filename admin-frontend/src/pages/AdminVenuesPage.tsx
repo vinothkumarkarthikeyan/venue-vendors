@@ -1,11 +1,12 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { Box, Button, Flex, Heading, Input, Stack, Text } from '@chakra-ui/react';
 import { gql, useQuery, useMutation } from '@apollo/client';
 import { useNavigate } from 'react-router-dom';
+import { toaster } from '../utils/toaster';
 
 const VENUES_QUERY = gql`
   query AdminVenues {
-    venues { id name address capacity isFeatured keywords vendorId vendor { id username } }
+    venues { id name address capacity isFeatured keywords vendorId discountPercent vendor { id username } }
     vendors { id username }
   }
 `;
@@ -15,6 +16,7 @@ const CREATE_VENUE    = gql`mutation CreateVenue($name: String!, $description: S
 const UPDATE_VENUE    = gql`mutation UpdateVenue($id: Int!, $name: String, $description: String, $address: String, $capacity: Int, $imageUrl: String, $keywords: String) { updateVenue(id: $id, name: $name, description: $description, address: $address, capacity: $capacity, imageUrl: $imageUrl, keywords: $keywords) { id name } }`;
 const DELETE_VENUE    = gql`mutation DeleteVenue($id: Int!) { deleteVenue(id: $id) }`;
 const NOTIFY_DISCOUNT = gql`mutation NotifyDiscount($venueId: Int!, $discountPercent: Float!) { notifyVenueDiscount(venueId: $venueId, discountPercent: $discountPercent) }`;
+const CANCEL_DISCOUNT = gql`mutation CancelDiscount($venueId: Int!) { cancelVenueDiscount(venueId: $venueId) }`;
 
 interface VenueFormState {
   name: string; description: string; address: string;
@@ -30,7 +32,8 @@ const AdminVenuesPage: React.FC = () => {
   const [createVenue]    = useMutation(CREATE_VENUE,    { onCompleted: () => { refetch(); setModalOpen(false); } });
   const [updateVenue]    = useMutation(UPDATE_VENUE,    { onCompleted: () => { refetch(); setModalOpen(false); } });
   const [deleteVenue]    = useMutation(DELETE_VENUE,    { onCompleted: () => { refetch(); setDeleteId(null); } });
-  const [notifyDiscount] = useMutation(NOTIFY_DISCOUNT);
+  const [notifyDiscount] = useMutation(NOTIFY_DISCOUNT, { onCompleted: () => refetch() });
+  const [cancelDiscount] = useMutation(CANCEL_DISCOUNT, { onCompleted: () => refetch() });
 
   const [modalOpen, setModalOpen]   = useState(false);
   const [editId, setEditId]         = useState<number | null>(null);
@@ -57,8 +60,22 @@ const AdminVenuesPage: React.FC = () => {
 
   const handleSendDiscount = async (venueId: number) => {
     setNotifying(venueId);
-    try { await notifyDiscount({ variables: { venueId, discountPercent: 45 } }); }
-    finally { setNotifying(null); }
+    try { 
+      await notifyDiscount({ variables: { venueId, discountPercent: 45 } }); 
+      toaster.create({ title: 'Alert Broadcasted', description: 'The 45% discount flash sale was sent successfully!', type: 'success' });
+    } catch (e: any) {
+      toaster.create({ title: 'Broadcast Failed', description: e.message, type: 'error' });
+    } finally { setNotifying(null); }
+  };
+
+  const handleCancelDiscount = async (venueId: number) => {
+    setNotifying(venueId);
+    try {
+      await cancelDiscount({ variables: { venueId } });
+      toaster.create({ title: 'Alert Cancelled', description: 'The flash sale was reverted successfully.', type: 'info' });
+    } catch (e: any) {
+      toaster.create({ title: 'Cancel Failed', description: e.message, type: 'error' });
+    } finally { setNotifying(null); }
   };
 
   if (loading) return <Box p={8}><Text>Loading venues...</Text></Box>;
@@ -85,7 +102,14 @@ const AdminVenuesPage: React.FC = () => {
           <Box key={v.id} bg="white" p={5} borderRadius="xl" boxShadow="md">
             <Flex justify="space-between" align="flex-start" wrap="wrap" gap={4}>
               <Box flex={1} minW="200px">
-                <Text fontWeight="semibold" color="gray.800" mb={0.5}>{v.name}</Text>
+                <Flex align="center" gap={3} mb={0.5}>
+                  <Text fontWeight="semibold" color="gray.800">{v.name}</Text>
+                  {v.discountPercent > 0 && (
+                    <Box px={2} py={0.5} bg="red.100" color="red.700" fontSize="xs" fontWeight="bold" borderRadius="full">
+                      Active: {v.discountPercent}% OFF
+                    </Box>
+                  )}
+                </Flex>
                 <Text fontSize="sm" color="gray.500">{v.address}</Text>
                 <Text fontSize="sm" color="gray.500">Capacity: {v.capacity}</Text>
                 {v.keywords && <Text fontSize="xs" color="gray.400" mt={0.5}>{v.keywords}</Text>}
@@ -111,11 +135,19 @@ const AdminVenuesPage: React.FC = () => {
               <Flex gap={2} wrap="wrap">
                 <Button size="sm" variant="outline" onClick={() => openEdit(v)}>Edit</Button>
                 <Button size="sm" colorScheme="red" variant="outline" onClick={() => setDeleteId(v.id)}>Delete</Button>
-                <Button size="sm" bg="orange.500" color="white" _hover={{ bg: 'orange.600' }}
-                  loading={notifying === v.id}
-                  onClick={() => handleSendDiscount(v.id)}>
-                  45% Alert
-                </Button>
+                {v.discountPercent > 0 ? (
+                  <Button size="sm" bg="red.500" color="white" _hover={{ bg: 'red.600' }}
+                    loading={notifying === v.id}
+                    onClick={() => handleCancelDiscount(v.id)}>
+                    Cancel Alert
+                  </Button>
+                ) : (
+                  <Button size="sm" bg="orange.500" color="white" _hover={{ bg: 'orange.600' }}
+                    loading={notifying === v.id}
+                    onClick={() => handleSendDiscount(v.id)}>
+                    45% Alert
+                  </Button>
+                )}
               </Flex>
             </Flex>
           </Box>

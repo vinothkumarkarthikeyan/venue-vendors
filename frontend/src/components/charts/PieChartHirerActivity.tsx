@@ -1,4 +1,4 @@
-﻿/*
+/*
  * ARCHITECTURAL NOTE — Container/Presenter Pattern (PG DI requirement):
  * This is a pure presentational component. It receives prepared data via props
  * and renders a Recharts chart. It has NO data-fetching, NO useEffect, NO API calls,

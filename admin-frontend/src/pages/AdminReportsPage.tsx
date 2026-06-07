@@ -1,12 +1,12 @@
-import React, { useRef } from 'react';
-import { Box, Button, Flex, Heading, SimpleGrid, Stack, Text } from '@chakra-ui/react';
+import React, { useRef, useState } from 'react';
+import { Box, Button, Flex, Heading, SimpleGrid, Spinner, Stack, Text } from '@chakra-ui/react';
 import { gql, useQuery } from '@apollo/client';
 import { useNavigate } from 'react-router-dom';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   PieChart, Pie, Cell, ResponsiveContainer,
 } from 'recharts';
-import html2pdf from 'html2pdf.js';
+import { html2canvasChakraPatch } from '../utils/pdfHelpers';
 
 const TOP_VENUES_QUERY = gql`
   query TopVenues {
@@ -24,6 +24,7 @@ const COLORS = ['#007AFF', '#34C759', '#FF9F0A', '#FF3B30'];
 const AdminReportsPage: React.FC = () => {
   const navigate   = useNavigate();
   const reportRef  = useRef<HTMLDivElement>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
   const { data: vData, loading: vLoading } = useQuery(TOP_VENUES_QUERY);
   const { data: aData, loading: aLoading } = useQuery(TOP_APPLICANTS_QUERY);
 
@@ -31,17 +32,30 @@ const AdminReportsPage: React.FC = () => {
   const topApplicants = aData?.topApplicants || [];
 
   const handleDownloadPDF = async () => {
-    if (!reportRef.current) return;
-    html2pdf()
-      .set({
-        margin:     10,
-        filename:   'vv-admin-reports.pdf',
-        image:      { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2 },
-        jsPDF:      { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      })
-      .from(reportRef.current)
-      .save();
+    if (!reportRef.current || isGenerating) return;
+    setIsGenerating(true);
+
+    try {
+      const mod = await import('html2pdf.js');
+      const html2pdf = (mod as any).default ?? mod;
+
+      await html2pdf()
+        .set({
+          margin:      [15, 10, 15, 10],
+          filename:    'vv-admin-reports.pdf',
+          image:       { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, logging: false, onclone: html2canvasChakraPatch },
+          jsPDF:       { unit: 'mm', format: 'a4', orientation: 'landscape' },
+          pagebreak:   { mode: ['avoid-all', 'css', 'legacy'] },
+        })
+        .from(reportRef.current)
+        .save();
+    } catch (err: any) {
+      console.error('PDF generation failed:', err);
+      alert('Failed to generate PDF: ' + (err?.message || String(err)));
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   return (
@@ -53,23 +67,48 @@ const AdminReportsPage: React.FC = () => {
         </Box>
         <Flex gap={3}>
           <Button variant="outline" onClick={() => navigate('/admin/dashboard')}>← Dashboard</Button>
-          <Button bg="blue.500" color="white" _hover={{ bg: 'blue.600' }} onClick={handleDownloadPDF}>
-            Download PDF
-          </Button>
+          {/* Only show Download button when data is loaded */}
+          {!vLoading && !aLoading && (
+            <Button
+              bg="blue.500"
+              color="white"
+              _hover={{ bg: 'blue.600' }}
+              onClick={handleDownloadPDF}
+              disabled={isGenerating}
+            >
+              {isGenerating ? (
+                <>
+                  <Spinner size="sm" mr={2} />
+                  Generating…
+                </>
+              ) : (
+                'Download PDF'
+              )}
+            </Button>
+          )}
         </Flex>
       </Flex>
 
       {/* PDF-captured content */}
       <div ref={reportRef}>
+        {/* PDF title inside captured area */}
+        <Box mb={4}>
+          <Heading size="lg" color="#1A202C">Admin Reports</Heading>
+          <Text color="#718096" fontSize="sm">
+            Generated on {new Date().toLocaleDateString('en-AU', { day: '2-digit', month: 'long', year: 'numeric' })}
+          </Text>
+        </Box>
+
         <SimpleGrid columns={{ base: 1, lg: 2 }} gap={8}>
 
           {/* ── Top 3 Popular Venues ──────────────────────────────── */}
-          <Box bg="white" p={6} borderRadius="xl" boxShadow="md">
-            <Heading size="md" mb={4} color="gray.800">Top 3 Popular Venues</Heading>
+          <Box bg="#FFFFFF" p={6} borderRadius="xl" boxShadow="0px 4px 10px rgba(0,0,0,0.1)"
+            style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
+            <Heading size="md" mb={4} color="#1A202C">Top 3 Popular Venues</Heading>
             {vLoading ? (
-              <Text color="gray.400">Loading...</Text>
+              <Text color="#A0AEC0">Loading...</Text>
             ) : topVenues.length === 0 ? (
-              <Text color="gray.400">No accepted bookings yet.</Text>
+              <Text color="#A0AEC0">No accepted bookings yet.</Text>
             ) : (
               <Stack gap={4}>
                 <ResponsiveContainer width="100%" height={200}>
@@ -83,16 +122,16 @@ const AdminReportsPage: React.FC = () => {
                   </BarChart>
                 </ResponsiveContainer>
                 {topVenues.map((v: any, i: number) => (
-                  <Box key={v.venueId} p={3} bg="gray.50" borderRadius="lg" borderLeftWidth="3px"
-                    borderColor={i === 0 ? 'yellow.400' : i === 1 ? 'gray.400' : 'orange.400'}>
+                  <Box key={v.venueId} p={3} bg="#F7FAFC" borderRadius="lg" borderLeftWidth="3px"
+                    borderColor={i === 0 ? '#ECC94B' : i === 1 ? '#A0AEC0' : '#ED8936'}>
                     <Flex justify="space-between" align="center">
                       <Box>
-                        <Text fontWeight="bold" fontSize="sm" color="gray.800">#{i + 1} {v.venueName}</Text>
-                        <Text fontSize="xs" color="gray.500">Peak: {v.mostPopularDay} · {v.mostPopularSlot}</Text>
+                        <Text fontWeight="bold" fontSize="sm" color="#1A202C">#{i + 1} {v.venueName}</Text>
+                        <Text fontSize="xs" color="#718096">Peak: {v.mostPopularDay} · {v.mostPopularSlot}</Text>
                       </Box>
                       <Box textAlign="right">
-                        <Text fontWeight="bold" fontSize="lg" color="blue.600">{v.bookingCount}</Text>
-                        <Text fontSize="xs" color="gray.400">accepted bookings</Text>
+                        <Text fontWeight="bold" fontSize="lg" color="#2B6CB0">{v.bookingCount}</Text>
+                        <Text fontSize="xs" color="#A0AEC0">accepted bookings</Text>
                       </Box>
                     </Flex>
                   </Box>
@@ -102,12 +141,13 @@ const AdminReportsPage: React.FC = () => {
           </Box>
 
           {/* ── Top 3 Active Applicants ───────────────────────────── */}
-          <Box bg="white" p={6} borderRadius="xl" boxShadow="md">
-            <Heading size="md" mb={4} color="gray.800">Top 3 Active Applicants</Heading>
+          <Box bg="#FFFFFF" p={6} borderRadius="xl" boxShadow="0px 4px 10px rgba(0,0,0,0.1)"
+            style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
+            <Heading size="md" mb={4} color="#1A202C">Top 3 Active Applicants</Heading>
             {aLoading ? (
-              <Text color="gray.400">Loading...</Text>
+              <Text color="#A0AEC0">Loading...</Text>
             ) : topApplicants.length === 0 ? (
-              <Text color="gray.400">No bookings yet.</Text>
+              <Text color="#A0AEC0">No bookings yet.</Text>
             ) : (
               <Stack gap={4}>
                 <ResponsiveContainer width="100%" height={200}>
@@ -125,16 +165,17 @@ const AdminReportsPage: React.FC = () => {
                   </PieChart>
                 </ResponsiveContainer>
                 {topApplicants.map((a: any, i: number) => (
-                  <Box key={a.hirerId} p={3} bg="gray.50" borderRadius="lg" borderLeftWidth="3px"
-                    borderColor={i === 0 ? 'green.400' : i === 1 ? 'blue.400' : 'purple.400'}>
+                  <Box key={a.hirerId} p={3} bg="#F7FAFC" borderRadius="lg" borderLeftWidth="3px"
+                    borderColor={i === 0 ? '#48BB78' : i === 1 ? '#4299E1' : '#9F7AEA'}>
                     <Flex justify="space-between" align="center">
                       <Box>
-                        <Text fontWeight="bold" fontSize="sm" color="gray.800">#{i + 1} {a.hirerName}</Text>
-                        <Text fontSize="xs" color="gray.500">{a.successfulBookings} accepted / {a.totalApplications} total</Text>
+                        <Text fontWeight="bold" fontSize="sm" color="#1A202C">#{i + 1} {a.hirerName}</Text>
+                        <Text fontSize="xs" color="#718096">{a.successfulBookings} accepted / {a.totalApplications} total</Text>
                       </Box>
                       <Box textAlign="right">
-                        <Text fontWeight="bold" fontSize="lg" color="green.600">{a.successRate.toFixed(0)}%</Text>
-                        <Text fontSize="xs" color="gray.400">success rate</Text>
+                        {/* Null-safe successRate */}
+                        <Text fontWeight="bold" fontSize="lg" color="#2F855A">{Number(a.successRate ?? 0).toFixed(0)}%</Text>
+                        <Text fontSize="xs" color="#A0AEC0">success rate</Text>
                       </Box>
                     </Flex>
                   </Box>

@@ -1,4 +1,4 @@
-﻿/*
+/*
  * ARCHITECTURAL NOTE — Container/Presenter Pattern (PG DI requirement):
  * This is a pure presentational component. It receives prepared data via props
  * and renders a Recharts chart. It has NO data-fetching, NO useEffect, NO API calls,
@@ -8,7 +8,7 @@
  */
 import { Box, Text } from '@chakra-ui/react';
 import {
-  Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 
 export interface HirerTallyEntry { hirerName: string; bookingCount: number; }

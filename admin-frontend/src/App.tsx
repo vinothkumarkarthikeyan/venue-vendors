@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ChakraProvider } from '@chakra-ui/react';
 import { ApolloProvider } from '@apollo/client';
@@ -9,6 +9,7 @@ import AdminDashboardPage from './pages/AdminDashboardPage';
 import AdminVenuesPage from './pages/AdminVenuesPage';
 import AdminReportsPage from './pages/AdminReportsPage';
 import { system } from './theme';
+import { Toaster } from './components/ui/Toaster';
 
 // Guard: redirect to login if not authenticated as admin
 const AdminRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -31,6 +32,7 @@ const App: React.FC = () => {
             </Routes>
           </BrowserRouter>
         </AdminAuthProvider>
+        <Toaster />
       </ChakraProvider>
     </ApolloProvider>
   );

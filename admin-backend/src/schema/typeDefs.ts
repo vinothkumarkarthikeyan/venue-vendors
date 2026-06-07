@@ -1,4 +1,4 @@
-﻿import { gql } from 'apollo-server-express';
+import { gql } from 'apollo-server-express';
 
 export const typeDefs = gql`
   type User {
@@ -19,6 +19,7 @@ export const typeDefs = gql`
     keywords: String
     vendorId: Int!
     vendor: User
+    discountPercent: Int
   }
 
   type TopVenue {
@@ -62,6 +63,7 @@ export const typeDefs = gql`
   type Mutation {
     adminLogin(username: String!, password: String!): AuthPayload!
     notifyVenueDiscount(venueId: Int!, discountPercent: Float!): Boolean!
+    cancelVenueDiscount(venueId: Int!): Boolean!
     assignVendorToVenue(venueId: Int!, vendorId: Int!): Venue!
     createVenue(
       name: String!

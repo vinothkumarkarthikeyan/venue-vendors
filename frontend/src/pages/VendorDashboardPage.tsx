@@ -1,7 +1,6 @@
-﻿import { Box, Button, Flex, Heading, SimpleGrid, Spinner, Stack, Text } from '@chakra-ui/react';
+import { Box, Button, Flex, Heading, SimpleGrid, Spinner, Stack, Text } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { DiscountBanner } from '../components/common/DiscountBanner';
 import { bookingApi } from '../api/bookingApi';
 import { venueApi } from '../api/venueApi';
 import { useAuth } from '../context/AuthContext';
@@ -47,7 +46,6 @@ export function VendorDashboardPage() {
 
   return (
     <Box px={{ base: 4, md: 8 }} py={8} maxW="960px" mx="auto">
-      <DiscountBanner />
       <Box mb={8}>
         <Heading size="lg" color="gray.800">Vendor Dashboard</Heading>
         <Text color="gray.500" mt={1}>Welcome back, {user?.username}</Text>

@@ -41,6 +41,9 @@ export class Venue {
   @Column()
   vendorId!: number;
 
+  @Column({ type: 'int', default: 0 })
+  discountPercent!: number;
+
   @ManyToOne(() => User, (u) => u.venues)
   @JoinColumn({ name: 'vendorId' })
   vendor!: User;

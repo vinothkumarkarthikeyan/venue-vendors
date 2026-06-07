@@ -1,10 +1,11 @@
-﻿import { Box, Button, Flex, Heading, SimpleGrid, Spinner, Stack, Text } from '@chakra-ui/react';
-import { useEffect, useState } from 'react';
+import { Box, Button, Flex, Heading, SimpleGrid, Spinner, Stack, Text } from '@chakra-ui/react';
+import { useEffect, useRef, useState } from 'react';
 import { RangeOption, analyticsApi, VenueHirerTally, UtilizationPoint } from '../api/analyticsApi';
 import { BarChartPerVenue } from '../components/charts/BarChartPerVenue';
 import { LineChartUtilization } from '../components/charts/LineChartUtilization';
 import { PieChartHirerActivity } from '../components/charts/PieChartHirerActivity';
 import { StackedBarChartAll } from '../components/charts/StackedBarChartAll';
+import { html2canvasChakraPatch } from '../utils/pdfHelpers';
 
 const RANGES: { label: string; value: RangeOption }[] = [
   { label: 'This Week',   value: 'week'      },
@@ -15,7 +16,8 @@ const RANGES: { label: string; value: RangeOption }[] = [
 
 function ChartCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <Box bg="white" p={6} borderRadius="xl" shadow="apple">
+    <Box bg="white" p={6} borderRadius="xl" shadow="apple"
+      style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
       <Text fontWeight="semibold" color="gray.700" mb={4}>{title}</Text>
       {children}
     </Box>
@@ -31,6 +33,35 @@ export function VendorAnalyticsPage() {
   const [loading, setLoading]                       = useState(true);
   const [utilLoading, setUtilLoading]               = useState(false);
   const [error, setError]                           = useState(false);
+  const [isGenerating, setIsGenerating]             = useState(false);
+  const reportRef                                   = useRef<HTMLDivElement>(null);
+
+  const handleDownloadPDF = async () => {
+    if (!reportRef.current || isGenerating) return;
+    setIsGenerating(true);
+
+    try {
+      const mod = await import('html2pdf.js');
+      const html2pdf = (mod as any).default ?? mod;
+
+      await html2pdf()
+        .set({
+          margin:      [15, 10, 15, 10],
+          filename:    'vv-vendor-analytics.pdf',
+          image:       { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, logging: false, onclone: html2canvasChakraPatch },
+          jsPDF:       { unit: 'mm', format: 'a4', orientation: 'landscape' },
+          pagebreak:   { mode: ['avoid-all', 'css', 'legacy'] },
+        })
+        .from(reportRef.current)
+        .save();
+    } catch (err) {
+      console.error('PDF generation failed:', err);
+      alert('Failed to generate PDF. Please try again.');
+    } finally {
+      setIsGenerating(false);
+    }
+  };
 
   // Derive pie data from hirer tallies: aggregate across all venues
   const pieData = Object.values(
@@ -66,8 +97,30 @@ export function VendorAnalyticsPage() {
 
   return (
     <Box px={{ base: 4, md: 8 }} py={8} maxW="1100px" mx="auto">
-      <Heading size="lg" color="gray.800" mb={1}>Analytics</Heading>
-      <Text color="gray.500" mb={8}>Booking insights across your venues</Text>
+      <Flex justify="space-between" align="flex-start" mb={8} wrap="wrap" gap={3}>
+        <Box>
+          <Heading size="lg" color="gray.800" mb={1}>Analytics</Heading>
+          <Text color="gray.500">Booking insights across your venues</Text>
+        </Box>
+        {!loading && !error && (
+          <Button
+            bg="brand.500"
+            color="white"
+            _hover={{ bg: 'brand.600' }}
+            onClick={handleDownloadPDF}
+            disabled={isGenerating}
+          >
+            {isGenerating ? (
+              <>
+                <Spinner size="sm" mr={2} />
+                Generating…
+              </>
+            ) : (
+              'Download PDF'
+            )}
+          </Button>
+        )}
+      </Flex>
 
       {loading ? (
         <Flex justify="center" py={20}><Spinner size="xl" color="brand.500" /></Flex>
@@ -77,7 +130,15 @@ export function VendorAnalyticsPage() {
           <Button size="sm" onClick={() => window.location.reload()} variant="outline">Retry</Button>
         </Flex>
       ) : (
-        <Stack gap={6}>
+        <Stack gap={6} ref={reportRef}>
+          {/* PDF title inside captured area */}
+          <Box mb={2}>
+            <Heading size="lg" color="gray.800">Vendor Analytics Report</Heading>
+            <Text color="gray.500" fontSize="sm">
+              Generated on {new Date().toLocaleDateString('en-AU', { day: '2-digit', month: 'long', year: 'numeric' })}
+            </Text>
+          </Box>
+
           <SimpleGrid columns={{ base: 1, lg: 2 }} gap={6}>
             {/* Chart 1 — Bar chart per venue */}
             <ChartCard title="Bookings per Venue by Hirer">

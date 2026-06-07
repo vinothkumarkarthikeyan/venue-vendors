@@ -170,9 +170,25 @@ export const resolvers = {
     ) => {
       checkAdminAuth(context);
       const venueRepo = AppDataSource.getRepository(Venue);
+      await venueRepo.update(venueId, { discountPercent });
       const venue = await venueRepo.findOneOrFail({ where: { id: venueId } });
       await pubsub.publish(VENUE_ON_SALE, {
         venueOnSale: { venueId, venueName: venue.name, discountPercent },
+      });
+      return true;
+    },
+
+    cancelVenueDiscount: async (
+      _: unknown,
+      { venueId }: { venueId: number },
+      context: { adminToken?: string }
+    ) => {
+      checkAdminAuth(context);
+      const venueRepo = AppDataSource.getRepository(Venue);
+      await venueRepo.update(venueId, { discountPercent: 0 });
+      const venue = await venueRepo.findOneOrFail({ where: { id: venueId } });
+      await pubsub.publish(VENUE_ON_SALE, {
+        venueOnSale: { venueId, venueName: venue.name, discountPercent: 0 },
       });
       return true;
     },

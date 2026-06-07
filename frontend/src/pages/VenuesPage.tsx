@@ -1,4 +1,4 @@
-﻿import { Box, Button, Flex, Heading, Input, SimpleGrid, Spinner, Text } from '@chakra-ui/react';
+import { Box, Button, Flex, Heading, Input, SimpleGrid, Spinner, Text } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { venueApi } from '../api/venueApi';
@@ -43,7 +43,7 @@ export function VenuesPage() {
 
   return (
     <Box px={{ base: 4, md: 8 }} py={8} maxW="1200px" mx="auto">
-      <DiscountBanner />
+      <DiscountBanner venues={venues} />
       <Heading size="lg" mb={6} color="gray.800">Browse Venues</Heading>
 
       <Flex gap={3} mb={4} wrap="wrap">

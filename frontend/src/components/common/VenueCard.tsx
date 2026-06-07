@@ -16,11 +16,30 @@ export function VenueCard({ venue, onSelect }: VenueCardProps) {
       _hover={{ shadow: 'appleHov', transform: 'translateY(-2px)' }}
       transition="all 0.2s cubic-bezier(0.4, 0, 0.2, 1)"
     >
-      <img
-        src={venue.imageUrl ?? undefined}
-        alt={venue.name}
-        style={{ height: 180, width: '100%', objectFit: 'cover' }}
-      />
+      <Box position="relative">
+        <img
+          src={venue.imageUrl ?? undefined}
+          alt={venue.name}
+          style={{ height: 180, width: '100%', objectFit: 'cover' }}
+        />
+        {venue.discountPercent > 0 && (
+          <Box
+            position="absolute"
+            top={3}
+            right={3}
+            bg="red.500"
+            color="white"
+            fontWeight="bold"
+            fontSize="sm"
+            px={3}
+            py={1}
+            borderRadius="full"
+            boxShadow="md"
+          >
+            🔥 {venue.discountPercent}% OFF
+          </Box>
+        )}
+      </Box>
       <Card.Body p={5}>
         <Stack gap={2}>
           <Heading size="sm">{venue.name}</Heading>
