@@ -14,10 +14,10 @@
 | S4112175 | VINOTH KUMAR KARTHIKEYAN |
 
 ## Production Deployment URLs
-- **Frontend (User):** `[Your Render URL Here]`
-- **Backend (API):** `[Your Render URL Here]`
-- **Admin Frontend:** `[Your Render URL Here]`
-- **Admin Backend (GraphQL):** `[Your Render URL Here]`
+- **Frontend (User):** `https://a2-fsd-pra01-02-wed-6-30pm-alex-team-12.onrender.com`
+- **Backend (API):** `https://a2-backend-h6lx.onrender.com`
+- **Admin Frontend:** `https://a2-admin-frontend-v75a.onrender.com`
+- **Admin Backend (GraphQL):** `https://a2-admin-backend-w93k.onrender.com`
 
 ## Acknowledgments & References
 - **Wireframes & UI Prototyping:** Developed using Stitch.
