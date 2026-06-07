@@ -5,6 +5,7 @@ import { bookingApi } from '../api/bookingApi';
 import { venueApi } from '../api/venueApi';
 import { useAuth } from '../context/AuthContext';
 import { Booking, Venue } from '../types';
+import { DiscountBanner } from '../components/common/DiscountBanner';
 
 function StatCard({ label, value, accent }: { label: string; value: number; accent: string }) {
   return (
@@ -60,6 +61,7 @@ export function VendorDashboardPage() {
         </Flex>
       ) : (
         <Stack gap={8}>
+          <DiscountBanner venues={venues} />
           <SimpleGrid columns={{ base: 1, sm: 3 }} gap={4}>
             <StatCard label="My Venues"      value={venues.length}   accent="brand.500"  />
             <StatCard label="Total Bookings" value={bookings.length} accent="purple.400" />

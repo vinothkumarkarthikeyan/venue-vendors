@@ -7,6 +7,7 @@ import { User } from './entity/User';
 import { Venue } from './entity/Venue';
 import { Timeslot } from './entity/Timeslot';
 import { HirerProfile } from './entity/HirerProfile';
+import { Booking } from './entity/Booking';
 import * as bcrypt from 'bcrypt';
 
 const DAYS: Array<'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun'> = [
@@ -33,6 +34,15 @@ async function seed() {
 
   const hashedVendorPw = await bcrypt.hash('Vendor@2024!', 12);
   const hashedHirerPw = await bcrypt.hash('Hirer@2024!', 12);
+
+  console.log("Clearing existing data...");
+  const bookingRepo = AppDataSource.getRepository(Booking);
+  await AppDataSource.query('DELETE FROM bookings');
+  await AppDataSource.query('DELETE FROM timeslots');
+  await AppDataSource.query('DELETE FROM hirer_profiles');
+  await AppDataSource.query('DELETE FROM venues');
+  await AppDataSource.query('DELETE FROM users');
+  console.log("Existing data cleared.");
 
   // 3 Vendors
   const vendor1 = userRepo.create({ email: 'vendor1@vv.com', password: hashedVendorPw, username: 'SkylineEvents', role: 'vendor' });
@@ -94,9 +104,39 @@ async function seed() {
   }
 
 
+  // Seed bookings so DI charts & HD reports have data on first run
+  const sampleTimeslots = await timeslotRepo.find({ take: 50, order: { id: 'ASC' } });
+
+  const bookingData: Array<{ hirerId: number; venueId: number; timeslotId: number; status: 'accepted' | 'pending' | 'rejected' }> = [
+    // Hirer 1 (SnehaGupta) — most active: 4 accepted + 1 pending + 1 rejected
+    { hirerId: hirer1.id, venueId: venues[0].id, timeslotId: sampleTimeslots[0].id, status: 'accepted' },
+    { hirerId: hirer1.id, venueId: venues[0].id, timeslotId: sampleTimeslots[1].id, status: 'accepted' },
+    { hirerId: hirer1.id, venueId: venues[1].id, timeslotId: sampleTimeslots[7].id, status: 'accepted' },
+    { hirerId: hirer1.id, venueId: venues[3].id, timeslotId: sampleTimeslots[21].id, status: 'accepted' },
+    { hirerId: hirer1.id, venueId: venues[5].id, timeslotId: sampleTimeslots[35].id, status: 'pending' },
+    { hirerId: hirer1.id, venueId: venues[7].id, timeslotId: sampleTimeslots[42].id, status: 'rejected' },
+    // Hirer 2 (JamesPark) — 2 accepted + 1 pending + 1 rejected
+    { hirerId: hirer2.id, venueId: venues[0].id, timeslotId: sampleTimeslots[2].id, status: 'accepted' },
+    { hirerId: hirer2.id, venueId: venues[2].id, timeslotId: sampleTimeslots[14].id, status: 'accepted' },
+    { hirerId: hirer2.id, venueId: venues[4].id, timeslotId: sampleTimeslots[28].id, status: 'pending' },
+    { hirerId: hirer2.id, venueId: venues[6].id, timeslotId: sampleTimeslots[36].id, status: 'rejected' },
+    // Hirer 3 (AmeliaFord) — 3 accepted, 100% success rate
+    { hirerId: hirer3.id, venueId: venues[1].id, timeslotId: sampleTimeslots[8].id, status: 'accepted' },
+    { hirerId: hirer3.id, venueId: venues[3].id, timeslotId: sampleTimeslots[22].id, status: 'accepted' },
+    { hirerId: hirer3.id, venueId: venues[8].id, timeslotId: sampleTimeslots[49].id, status: 'accepted' },
+    // Extra bookings to make venues[0] the clear #1 most popular
+    { hirerId: hirer3.id, venueId: venues[0].id, timeslotId: sampleTimeslots[3].id, status: 'accepted' },
+    { hirerId: hirer2.id, venueId: venues[0].id, timeslotId: sampleTimeslots[4].id, status: 'accepted' },
+  ];
+
+  for (const bd of bookingData) {
+    await bookingRepo.save(bookingRepo.create(bd));
+  }
+
   await AppDataSource.destroy();
 }
 
-seed().catch((_err) => {
+seed().catch((err) => {
+  console.error("Seed error:", err);
   process.exit(1);
 });

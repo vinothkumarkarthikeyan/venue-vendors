@@ -98,8 +98,27 @@ Run `npm run build` in each of the 4 projects.
 | Vendor | vendor1@vv.com | `Vendor@2024!` |
 | Hirer | hirer1@vv.com | `Hirer@2024!` |
 | Admin | username `admin` | password `admin` |
+## Testing Walkthrough
 
-A full manual testing guide with sample data and rubric mapping is in [`setupandtest.md`](./setupandtest.md).
+### As a Hirer
+1. Sign up with role "Hirer" (or use `hirer1@vv.com` / `Hirer@2024!`).
+2. Browse venues, filter by keyword suitability (e.g. "wedding", "tennis").
+3. Click a venue → select an available timeslot → submit a booking request.
+4. Check "My Bookings" to see the pending status.
+
+### As a Vendor
+1. Log in as `vendor1@vv.com` / `Vendor@2024!`.
+2. Go to **My Venues** → Add / Edit / Delete a venue.
+3. Go to **Bookings** → Accept or Reject a hirer's booking request.
+4. Block/unblock timeslots from the venue detail page.
+5. Go to **Analytics** → View bar, stacked bar, pie, and line charts. Use the time range buttons (Week / Month / Last Month / All Time).
+
+### As Admin
+1. Go to the Admin Frontend URL.
+2. Log in with username `admin`, password `admin`.
+3. **Manage Venues** → Assign a vendor, toggle Featured, Add/Edit/Delete venues.
+4. **Reports** → View Top 3 Popular Venues and Top 3 Active Applicants.
+5. Click **"45% Alert"** on a venue → verify the red discount banner appears on both the hirer and vendor dashboards in real time.
 
 ---
 

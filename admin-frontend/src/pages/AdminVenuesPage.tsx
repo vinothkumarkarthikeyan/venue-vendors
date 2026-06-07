@@ -6,7 +6,7 @@ import { toaster } from '../utils/toaster';
 
 const VENUES_QUERY = gql`
   query AdminVenues {
-    venues { id name address capacity isFeatured keywords vendorId discountPercent vendor { id username } }
+    venues { id name description address capacity isFeatured keywords vendorId discountPercent vendor { id username } }
     vendors { id username }
   }
 `;
@@ -45,7 +45,7 @@ const AdminVenuesPage: React.FC = () => {
   const openAdd = () => { setEditId(null); setForm(EMPTY); setModalOpen(true); };
   const openEdit = (v: any) => {
     setEditId(v.id);
-    setForm({ name: v.name, description: '', address: v.address, capacity: String(v.capacity), imageUrl: v.imageUrl || '', keywords: v.keywords || '', vendorId: String(v.vendorId) });
+    setForm({ name: v.name, description: v.description || '', address: v.address, capacity: String(v.capacity), imageUrl: v.imageUrl || '', keywords: v.keywords || '', vendorId: String(v.vendorId) });
     setModalOpen(true);
   };
 
