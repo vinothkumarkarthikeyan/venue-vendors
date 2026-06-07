@@ -30,7 +30,6 @@ async function seed() {
   const timeslotRepo = AppDataSource.getRepository(Timeslot);
   const profileRepo = AppDataSource.getRepository(HirerProfile);
 
-  console.log('Seeding users...');
 
   const hashedVendorPw = await bcrypt.hash('Vendor@2024!', 12);
   const hashedHirerPw = await bcrypt.hash('Hirer@2024!', 12);
@@ -59,7 +58,6 @@ async function seed() {
     profileRepo.create({ hirerId: hirer3.id, starsReceived: 5.0, complianceScore: 100 }),
   ]);
 
-  console.log('Seeding venues...');
 
   // 3 venues per vendor (9 total)
   const venueData = [
@@ -80,7 +78,6 @@ async function seed() {
   const venues = venueRepo.create(venueData);
   await venueRepo.save(venues);
 
-  console.log('Seeding timeslots...');
 
   const timeslots: Partial<Timeslot>[] = [];
   for (const venue of venues) {
@@ -96,13 +93,10 @@ async function seed() {
     await timeslotRepo.save(timeslotRepo.create(timeslots.slice(i, i + 100) as Timeslot[]));
   }
 
-  console.log(`✓ Seeded: 3 vendors, 3 hirers, 9 venues, ${timeslots.length} timeslots`);
-  console.log('Seed credentials — vendors: Vendor@2024! | hirers: Hirer@2024!');
 
   await AppDataSource.destroy();
 }
 
-seed().catch((err) => {
-  console.error('Seed failed:', err);
+seed().catch((_err) => {
   process.exit(1);
 });

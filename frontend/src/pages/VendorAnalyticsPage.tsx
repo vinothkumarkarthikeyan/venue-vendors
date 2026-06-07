@@ -56,7 +56,6 @@ export function VendorAnalyticsPage() {
         .from(reportRef.current)
         .save();
     } catch (err) {
-      console.error('PDF generation failed:', err);
       alert('Failed to generate PDF. Please try again.');
     } finally {
       setIsGenerating(false);

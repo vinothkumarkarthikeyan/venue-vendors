@@ -51,7 +51,6 @@ const AdminReportsPage: React.FC = () => {
         .from(reportRef.current)
         .save();
     } catch (err: any) {
-      console.error('PDF generation failed:', err);
       alert('Failed to generate PDF: ' + (err?.message || String(err)));
     } finally {
       setIsGenerating(false);

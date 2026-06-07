@@ -27,13 +27,10 @@ const PORT = process.env.PORT || 4000;
 
 AppDataSource.initialize()
   .then(() => {
-    console.log('Database connected successfully');
     app.listen(PORT, () => {
-      console.log(`Backend running on port ${PORT}`);
     });
   })
-  .catch((err: Error) => {
-    console.error('Database connection failed:', err.message);
+  .catch((_err: Error) => {
     process.exit(1);
   });
 

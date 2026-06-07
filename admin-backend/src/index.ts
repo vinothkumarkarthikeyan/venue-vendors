@@ -12,7 +12,6 @@ import { AppDataSource } from './data-source';
 
 async function start() {
   await AppDataSource.initialize();
-  console.log('Admin backend DB connected');
 
   const app = express();
   const httpServer = http.createServer(app);
@@ -35,12 +34,9 @@ async function start() {
 
   const PORT = process.env.PORT || 5000;
   httpServer.listen(PORT, () => {
-    console.log(`Admin backend running at http://localhost:${PORT}/graphql`);
-    console.log(`Subscriptions at      ws://localhost:${PORT}/graphql`);
   });
 }
 
-start().catch((err) => {
-  console.error('Admin backend failed to start:', err);
+start().catch((_err) => {
   process.exit(1);
 });
