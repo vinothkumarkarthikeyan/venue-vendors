@@ -1,159 +1,138 @@
-[![Open in Visual Studio Code](https://classroom.github.com/assets/open-in-vscode-2e0aaae1b6195c2367325f4f02e2d04e9abb55f0b24a779b69b11b9e10269abc.svg)](https://classroom.github.com/online_ide?assignment_repo_id=23847816&assignment_repo_type=AssignmentRepo)
+# Venue Vendors
 
-# Venue Vendors (VV) - Assignment 2
+A full stack venue booking platform with three roles: **hirers** book venues for events, **vendors** manage their venues and bookings, and **admins** run the platform from a separate dashboard.
 
-Full-stack venue booking platform for COSC2938 Further Web Programming, RMIT Semester 1 2026.
+Built with React + TypeScript, Node.js + Express, SQL Server, and GraphQL, including real-time notifications through GraphQL subscriptions.
 
-## Group Details
-- **Team Name:** Team 12
-- **Prac Class:** Wednesday 6:30 PM (pra01-02-wed-6-30pm)
-- **GitHub Repository:** [rmit-fsd-2026-s1/a2-fsd-pra01-02-wed-6-30pm-alex-team-12](https://github.com/rmit-fsd-2026-s1/a2-fsd-pra01-02-wed-6-30pm-alex-team-12)
+> Built as a two-person project for the Full Stack Development course at RMIT University (Semester 1, 2026). Marks: **42/45** for the full stack build and **24/25** for the front-end prototype.
 
-### Team Members
-| Student ID | Student Name |
-| :--- | :--- |
-| S4083594 | DINESHKUMAR SURESH |
-| S4112175 | VINOTH KUMAR KARTHIKEYAN |
+**Live demo:** [Hirer & Vendor app](LINK_HERE) · [Admin dashboard](LINK_HERE)
+*(Hosted on free tiers, so the first load can take up to a minute while the servers wake up.)*
 
-## Production Deployment URLs (Render)
-| Service | URL |
-| :--- | :--- |
-| Frontend (Hirer & Vendor) | https://a2-fsd-pra01-02-wed-6-30pm-alex-team-12.onrender.com |
-| Backend (REST API) | https://a2-backend-h6lx.onrender.com |
-| Admin Frontend | https://a2-admin-frontend-v75a.onrender.com |
-| Admin Backend (GraphQL) | https://a2-admin-backend-w93k.onrender.com/graphql |
+**Demo logins:** see [Demo accounts](#demo-accounts).
+
+![Venue Vendors home page](docs/screenshots/home.png)
 
 ---
 
-## Project Structure
-```
-frontend/        React TS - hirer & vendor app (Chakra UI, React Router v6, Axios, Recharts)
-backend/         Node + Express + TypeORM - REST API (bcrypt, JWT)
-admin-frontend/  React TS - admin dashboard (Apollo Client)
-admin-backend/   Apollo Server - GraphQL API + subscriptions (graphql-ws)
-```
-Database: Cloud MS SQL Server (AWS RDS). Five tables: `users`, `venues`, `timeslots`, `bookings`, `hirer_profiles`.
+## Features
+
+**Hirers**
+- Browse and filter venues by name, location, capacity and suitability (for example wedding, birthday, dinner)
+- View available timeslots on a venue grid and book them
+- Track bookings and their status, and keep a profile with an avatar
+
+**Vendors**
+- Add, edit and delete their own venues
+- Block and unblock timeslots (for example during maintenance)
+- Review bookings with each hirer's star rating and compliance score, then accept or reject them
+- Analytics dashboard with 4 interactive charts (bookings per venue, combined totals, most and least active hirers, utilisation over time) with a time-range toggle
+
+**Admins** (separate app, GraphQL only)
+- Assign venues to vendors and manage all venues
+- Choose which venues are featured on the hirer home page
+- Generate reports (top venues and their busiest time slots, most active hirers) as an infographic, downloadable as PDF
+- Push real-time discount alerts that appear instantly on hirer and vendor dashboards (GraphQL subscriptions over WebSockets)
+
+**Security**
+- Passwords hashed with bcrypt, JWT authentication, protected routes
+- Role-based access, so a hirer cannot reach vendor or admin features
+- Validation on both the front end and the back end
 
 ---
 
-## How to Run Locally
+## Architecture
 
-### Prerequisites
-- Node.js 18+ and npm
-- Network access to the MS SQL Server database
-
-### 1. Environment variables
-Create a `.env` in each backend project (copy from the matching `.env.example`).
-
-**`backend/.env`**
-```
-DB_HOST=your-sql-server-host
-DB_USER=<your-student-id>
-DB_PASS=<your-db-password>
-DB_NAME=<your-student-id>
-JWT_SECRET=<random-string>
-JWT_EXPIRES_IN=7d
-PORT=4000
-FRONTEND_URL=http://localhost:3000
-```
-**`admin-backend/.env`** - same DB_* keys plus `PORT=5000`.
-**`frontend/.env`**
-```
-REACT_APP_API_URL=http://localhost:4000/api
-REACT_APP_ADMIN_API_URL=http://localhost:5000/graphql
-```
-**`admin-frontend/.env`**
-```
-REACT_APP_ADMIN_API_URL=http://localhost:5000/graphql
+```mermaid
+flowchart LR
+  subgraph Clients
+    A[Hirer & Vendor app<br/>React + TypeScript]
+    B[Admin dashboard<br/>React + TypeScript]
+  end
+  A -- REST / Axios --> C[REST API<br/>Node + Express + TypeORM]
+  B -- GraphQL / Apollo --> D[Admin API<br/>Apollo Server]
+  D -. GraphQL subscriptions<br/>WebSocket .-> A
+  C --> E[(SQL Server)]
+  D --> E
 ```
 
-### 2. Install dependencies (in each of the 4 folders)
-```
-npm install
-```
+| Project | Stack |
+|---|---|
+| `frontend/` | React 19, TypeScript, Chakra UI, React Router, Axios, Recharts |
+| `backend/` | Node.js, Express, TypeORM, bcrypt, JWT |
+| `admin-frontend/` | React, TypeScript, Apollo Client, Recharts, html2pdf.js |
+| `admin-backend/` | Apollo Server (GraphQL), graphql-ws subscriptions, TypeORM |
+| Database | Microsoft SQL Server (5 tables: users, venues, timeslots, bookings, hirer_profiles) |
 
-### 3. Seed the database (one time, from backend/)
-```
-cd backend
-npm run seed
-```
-Expected: `✓ Seeded: 3 vendors, 3 hirers, 9 venues, 378 timeslots`
+Entity relationship diagram: [docs/ER-Diagram.pdf](docs/ER-Diagram.pdf)
 
-### 4. Run the four services (4 terminals)
+---
+
+## My role
+
+This was a two-person project with Dineshkumar Suresh. My main contributions (about half of the commits):
+
+- Built most of the hirer and vendor React front end: the Axios API layer, JWT login state, protected routes and routing
+- Sign-in, sign-up and profile pages, including the avatar and a live password checklist
+- Venue search and detail pages with the timeslot grid and suitability check, plus the booking pages
+- Vendor pages: venue management, timeslot blocking, and booking review with ratings and compliance
+- The 4 analytics charts, using a container/presenter pattern to keep chart code separate from data logic
+- The admin dashboard front end: venue management, reports with charts and PDF export, and the real-time discount banner
+
+Dineshkumar led the REST API and database layer.
+
+---
+
+## Run it locally
+
+**Prerequisites:** Node.js 18+, and a SQL Server database (local, Docker, or Azure SQL).
+
+1. Copy each `.env.example` to `.env` in `backend/`, `admin-backend/`, `frontend/` and `admin-frontend/`, and fill in your own values.
+2. Install dependencies in each of the four folders:
+   ```bash
+   npm install
+   ```
+3. Seed the database (from `backend/`):
+   ```bash
+   npm run seed
+   ```
+4. Start the four services in separate terminals:
+
 | Service | Command | Port |
-| :--- | :--- | :--- |
-| Backend | `cd backend && npm run dev` | 4000 |
-| Admin Backend | `cd admin-backend && npm run dev` | 5000 |
-| Frontend | `cd frontend && npm start` | 3000 |
-| Admin Frontend | `cd admin-frontend && set PORT=3001 && npm start` (PowerShell: `$env:PORT=3001; npm start`) | 3001 |
-
-### 5. Production build (verify zero TypeScript errors)
-Run `npm run build` in each of the 4 projects.
+|---|---|---|
+| REST API | `cd backend && npm run dev` | 4000 |
+| Admin API | `cd admin-backend && npm run dev` | 5000 |
+| Hirer & Vendor app | `cd frontend && npm start` | 3000 |
+| Admin dashboard | `cd admin-frontend && PORT=3001 npm start` | 3001 |
 
 ---
 
-## Test Credentials (from seed)
+## Demo accounts
+
 | Role | Email | Password |
-| :--- | :--- | :--- |
-| Vendor | vendor1@vv.com | `Vendor@2024!` |
-| Hirer | hirer1@vv.com | `Hirer@2024!` |
-| Admin | username `admin` | password `admin` |
-## Testing Walkthrough
+|---|---|---|
+| Vendor | vendor1@vv.com | Vendor@2024! |
+| Hirer | hirer1@vv.com | Hirer@2024! |
+| Admin | admin | admin |
 
-### As a Hirer
-1. Sign up with role "Hirer" (or use `hirer1@vv.com` / `Hirer@2024!`).
-2. Browse venues, filter by keyword suitability (e.g. "wedding", "tennis").
-3. Click a venue → select an available timeslot → submit a booking request.
-4. Check "My Bookings" to see the pending status.
-
-### As a Vendor
-1. Log in as `vendor1@vv.com` / `Vendor@2024!`.
-2. Go to **My Venues** → Add / Edit / Delete a venue.
-3. Go to **Bookings** → Accept or Reject a hirer's booking request.
-4. Block/unblock timeslots from the venue detail page.
-5. Go to **Analytics** → View bar, stacked bar, pie, and line charts. Use the time range buttons (Week / Month / Last Month / All Time).
-
-### As Admin
-1. Go to the Admin Frontend URL.
-2. Log in with username `admin`, password `admin`.
-3. **Manage Venues** → Assign a vendor, toggle Featured, Add/Edit/Delete venues.
-4. **Reports** → View Top 3 Popular Venues and Top 3 Active Applicants.
-5. Click **"45% Alert"** on a venue → verify the red discount banner appears on both the hirer and vendor dashboards in real time.
+These are demo accounts with sample data only.
 
 ---
 
-## References
+## Screenshots
 
-### Third-Party Libraries
-- **React** - https://react.dev/
-- **Chakra UI v3** - https://www.chakra-ui.com/
-- **React Router v6/v7** - https://reactrouter.com/
-- **Axios** - https://axios-http.com/
-- **Recharts** (charts) - https://recharts.org/
-- **html2pdf.js** (report PDF export) - https://github.com/eKoopmans/html2pdf.js
-- **TypeORM** - https://typeorm.io/
-- **Apollo Server v3 / Apollo Client** - https://www.apollographql.com/docs/
-- **graphql-ws / graphql-subscriptions** (real-time subscriptions) - https://the-guild.dev/graphql/ws
-- **bcrypt** - https://github.com/kelektiv/node.bcrypt.js
-- **jsonwebtoken** - https://github.com/auth0/node-jsonwebtoken
-- **mssql** driver - https://github.com/tediousjs/node-mssql
+| Venue search | Vendor analytics |
+|---|---|
+| ![Venue search](docs/screenshots/venues.png) | ![Vendor analytics](docs/screenshots/analytics.png) |
 
-### Course Materials
-- RMIT COSC2938 Week 1–11 lectorial recordings, slides, and practical exercises (used as reference for TypeORM entity setup, JWT auth middleware patterns, and Apollo Server configuration).
-- Assignment 1 codebase (the team's own) - used as the front-end starting point.
+| Booking review | Admin reports |
+|---|---|
+| ![Booking review](docs/screenshots/bookings.png) | ![Admin reports](docs/screenshots/admin-reports.png) |
 
-### Digital Assets (royalty-free)
-- Venue images - Unsplash (https://unsplash.com/)
-- Avatars - UI Faces (https://uifaces.co/)
-- Icons - Google Material Icons (https://fonts.google.com/icons)
+---
 
-### Design & Tooling
-- **Stitch** - wireframes & UI prototyping.
-- **Apple Human Interface Guidelines** - inspiration for the glassmorphism effects and minimal visual hierarchy.
+## Acknowledgements
 
-### Use of Generative AI
-
-
-- **Gemini** was used **only** to generate dummy/sample data for development and testing - specifically the curated venue list and the seed records (vendors, hirers, venues) in `backend/src/seed.ts`.
-
-No generative AI was used to write the application's source code. All application logic was implemented by the team.
+- Venue images from [Unsplash](https://unsplash.com/), avatars from [UI Faces](https://uifaces.co/), icons from [Google Material Icons](https://fonts.google.com/icons)
+- Sample data generated with Gemini
+- Built as coursework for RMIT University's Full Stack Development course
