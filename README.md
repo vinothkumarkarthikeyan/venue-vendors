@@ -6,12 +6,7 @@ Built with React + TypeScript, Node.js + Express, SQL Server, and GraphQL, inclu
 
 > Built as a two-person project for the Full Stack Development course at RMIT University (Semester 1, 2026). Marks: **42/45** for the full stack build and **24/25** for the front-end prototype.
 
-**Live demo:** [Hirer & Vendor app](LINK_HERE) · [Admin dashboard](LINK_HERE)
-*(Hosted on free tiers, so the first load can take up to a minute while the servers wake up.)*
-
-**Demo logins:** see [Demo accounts](#demo-accounts).
-
-![Venue Vendors home page](docs/screenshots/home.png)
+Deployed during the course as 4 live services on Render (two React apps, a REST API and a GraphQL API) connected to a cloud SQL Server database. To try it now, follow [Run it locally](#run-it-locally).
 
 ---
 
@@ -116,18 +111,6 @@ Dineshkumar led the REST API and database layer.
 | Admin | admin | admin |
 
 These are demo accounts with sample data only.
-
----
-
-## Screenshots
-
-| Venue search | Vendor analytics |
-|---|---|
-| ![Venue search](docs/screenshots/venues.png) | ![Vendor analytics](docs/screenshots/analytics.png) |
-
-| Booking review | Admin reports |
-|---|---|
-| ![Booking review](docs/screenshots/bookings.png) | ![Admin reports](docs/screenshots/admin-reports.png) |
 
 ---
 
