@@ -47,7 +47,7 @@ Create a `.env` in each backend project (copy from the matching `.env.example`).
 
 **`backend/.env`**
 ```
-DB_HOST=dipto-database.cn2ems8y2mfe.ap-southeast-2.rds.amazonaws.com
+DB_HOST=your-sql-server-host
 DB_USER=<your-student-id>
 DB_PASS=<your-db-password>
 DB_NAME=<your-student-id>
